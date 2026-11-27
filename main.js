@@ -40,23 +40,52 @@ camera.position.set(0, 0, 8);
 const key = new THREE.DirectionalLight(0xffffff, 1.6);
 key.position.set(3, 4, 5);
 scene.add(key);
-const rim = new THREE.DirectionalLight(0xff7a3d, 2.2);
+const rim = new THREE.DirectionalLight(0xff8a50, 1.2);
 rim.position.set(-4, -1, -3);
 scene.add(rim);
 
 /* ---------- Materiály ---------- */
+// Jemná "zrnitost" kůže a broušení kovu – generujeme na canvasu, nic se nestahuje
+function noiseTexture(size, fn) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(size, size);
+  for (let i = 0; i < size * size; i++) {
+    const v = fn(i % size, Math.floor(i / size));
+    img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v;
+    img.data[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+const leatherGrain = noiseTexture(256, () => 110 + Math.random() * 90);
+leatherGrain.repeat.set(3, 18);
+const brushed = noiseTexture(256, (x, y) => 128 + Math.sin(y * 0.9) * 10 + Math.random() * 25);
+
 const M = {
-  titanium: new THREE.MeshPhysicalMaterial({ color: 0xc9cbd1, metalness: 1, roughness: 0.28, clearcoat: 0.3 }),
-  polished: new THREE.MeshPhysicalMaterial({ color: 0xe8e8ec, metalness: 1, roughness: 0.08 }),
-  dark: new THREE.MeshStandardMaterial({ color: 0x1d1e22, metalness: 0.9, roughness: 0.35 }),
-  accent: new THREE.MeshStandardMaterial({ color: 0xff5a1f, metalness: 0.2, roughness: 0.4, emissive: 0x401000 }),
-  lume: new THREE.MeshStandardMaterial({ color: 0xf4f1e8, metalness: 0.6, roughness: 0.25 }),
+  // Kartáčovaný titan (anizotropní odlesk jako u skutečného broušeného kovu)
+  titanium: new THREE.MeshPhysicalMaterial({
+    color: 0xc4c6cc, metalness: 1, roughness: 0.32, anisotropy: 0.7, roughnessMap: brushed, envMapIntensity: 1.2,
+  }),
+  polished: new THREE.MeshPhysicalMaterial({ color: 0xe9e9ed, metalness: 1, roughness: 0.06, envMapIntensity: 1.4 }),
+  dark: new THREE.MeshStandardMaterial({ color: 0x23252b, metalness: 0.5, roughness: 0.5 }),
+  accent: new THREE.MeshStandardMaterial({ color: 0xff5a1f, metalness: 0.3, roughness: 0.35 }),
+  lume: new THREE.MeshStandardMaterial({ color: 0xeef3e6, metalness: 0, roughness: 0.55, emissive: 0x0b140b }),
   gold: new THREE.MeshStandardMaterial({ color: 0xd4a85a, metalness: 1, roughness: 0.3 }),
   ruby: new THREE.MeshStandardMaterial({ color: 0xc0122f, metalness: 0.1, roughness: 0.1 }),
-  strap: new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0, roughness: 0.85 }),
+  // Kožený řemínek – tabákově hnědá, matná s jemným leskem a zrnem
+  strap: new THREE.MeshPhysicalMaterial({
+    color: 0x3a1f0f, metalness: 0, roughness: 0.6, bumpMap: leatherGrain, bumpScale: 0.6,
+    sheen: 0.35, sheenColor: 0x6b4128, sheenRoughness: 0.5, clearcoat: 0.15, clearcoatRoughness: 0.6,
+  }),
+  strapEdge: new THREE.MeshStandardMaterial({ color: 0x2a170c, roughness: 0.5 }),
+  thread: new THREE.MeshStandardMaterial({ color: 0xe9dcc3, roughness: 0.8 }),
   glass: new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, metalness: 0, roughness: 0, transparent: true, opacity: 0.14,
-    clearcoat: 1, clearcoatRoughness: 0, depthWrite: false,
+    color: 0xeef4ff, metalness: 0, roughness: 0, transparent: true, opacity: 0.12,
+    clearcoat: 1, clearcoatRoughness: 0, specularIntensity: 1, envMapIntensity: 2.2, depthWrite: false,
   }),
 };
 
@@ -98,25 +127,74 @@ function layer(obj, offset) {
   return obj;
 }
 
-// Pouzdro
+// Pouzdro (kartáčované boky)
 const caseGroup = new THREE.Group();
-caseGroup.add(lathe([[0, -0.3], [0.8, -0.3], [0.95, -0.26], [1.03, -0.15], [1.06, 0], [1.05, 0.12], [1.0, 0.18], [0.92, 0.18], [0.9, 0.05], [0, 0.05]], M.titanium));
-// Ouška
-[[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([sx, sy]) => {
-  const lug = box(0.16, 0.5, 0.18, M.titanium);
-  lug.position.set(sx * 0.42, sy * 1.02, -0.05);
-  lug.rotation.x = sy * 0.25;
-  caseGroup.add(lug);
+caseGroup.add(lathe([
+  [0, -0.27], [0.74, -0.27], [0.86, -0.26], [0.95, -0.23], [1.01, -0.17], [1.04, -0.1],
+  [1.05, -0.02], [1.05, 0.07], [1.04, 0.12], [1.025, 0.155], [0.9, 0.155], [0.9, 0.05], [0, 0.05],
+], M.titanium));
+// Vnitřní stěna pouzdra (tmavá, aby neodrážela)
+caseGroup.add(lathe([[0.898, 0.05], [0.898, 0.16]], M.dark));
+
+// Ouška – plynule zahnutá dolů k zápěstí (boční profil vytažený do šířky)
+function lugGeometry() {
+  const s = new THREE.Shape();
+  s.moveTo(0.78, 0.09);
+  s.bezierCurveTo(0.95, 0.09, 1.08, 0.05, 1.2, -0.03);
+  s.bezierCurveTo(1.29, -0.09, 1.33, -0.16, 1.31, -0.23);
+  s.bezierCurveTo(1.29, -0.28, 1.2, -0.27, 1.14, -0.22);
+  s.bezierCurveTo(1.05, -0.18, 0.95, -0.22, 0.78, -0.24);
+  s.lineTo(0.78, 0.09);
+  const g = new THREE.ExtrudeGeometry(s, {
+    depth: 0.15, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 4, curveSegments: 24,
+  });
+  // (a, b, d) -> (d, a, b): profil leží v rovině Y/Z, šířka jde do X
+  g.applyMatrix4(new THREE.Matrix4().set(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1));
+  g.translate(-0.075, 0, 0);
+  return g;
+}
+const lugGeo = lugGeometry();
+const lugMat = new THREE.MeshPhysicalMaterial({ color: 0xc4c6cc, metalness: 1, roughness: 0.3, envMapIntensity: 1.2 });
+[1, -1].forEach((side) => {
+  const pair = new THREE.Group();
+  [-1, 1].forEach((sx) => {
+    const lug = new THREE.Mesh(lugGeo, lugMat);
+    lug.position.x = sx * 0.47;
+    pair.add(lug);
+  });
+  // Pružinová tyčka mezi oušky
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.9, 12), M.polished);
+  bar.rotation.z = Math.PI / 2;
+  bar.position.set(0, 1.2, -0.13);
+  pair.add(bar);
+  if (side < 0) pair.rotation.z = Math.PI;
+  caseGroup.add(pair);
 });
-// Korunka
-const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.16, 24), M.polished);
+
+// Korunka – vroubkovaná, s tubusem
+const crownGeo = new THREE.CylinderGeometry(0.115, 0.115, 0.15, 48, 1);
+{
+  const p = crownGeo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z);
+    if (r < 0.1) continue; // středy podstav necháme být
+    const a = Math.atan2(z, x);
+    const k = 0.9 + 0.1 * (Math.cos(a * 24) > 0 ? 1 : 0);
+    p.setX(i, x * k); p.setZ(i, z * k);
+  }
+  crownGeo.computeVertexNormals();
+}
+const crown = new THREE.Group();
+const crownBody = new THREE.Mesh(crownGeo, M.polished);
+crownBody.position.y = -0.03;
+const crownTube = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.08, 24), M.titanium);
+crownTube.position.y = 0.08;
+const crownCap = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.105, 0.02, 48), M.polished);
+crownCap.position.y = -0.11;
+crown.add(crownBody, crownTube, crownCap);
 crown.rotation.z = Math.PI / 2;
-crown.position.set(1.12, 0, -0.04);
+crown.position.set(1.17, 0, -0.04);
 caseGroup.add(crown);
-const crownCap = disc(0.05, 0.01, M.accent, 24);
-crownCap.rotation.y = Math.PI / 2;
-crownCap.position.set(1.205, 0, -0.04);
-caseGroup.add(crownCap);
 layer(caseGroup, 0);
 
 // Zadní víko se safírovým okénkem
@@ -221,84 +299,245 @@ drawDial();
 if (document.fonts) document.fonts.ready.then(drawDial);
 
 const dial = new THREE.Group();
-const dialFace = new THREE.Mesh(new THREE.CircleGeometry(0.9, 128), dialMat);
+const dialFace = new THREE.Mesh(new THREE.CircleGeometry(0.865, 128), dialMat);
 dial.add(dialFace);
-// Nasazené hodinové indexy (3D, aby se v nich lesklo světlo)
+// Nasazené hodinové indexy: leštěný fazetovaný kov s luminiscenční výplní
+function indexGeo(w, h, d) {
+  const s = new THREE.Shape();
+  s.moveTo(-w / 2, -h / 2); s.lineTo(w / 2, -h / 2); s.lineTo(w / 2, h / 2); s.lineTo(-w / 2, h / 2); s.lineTo(-w / 2, -h / 2);
+  return new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.01, bevelSegments: 1 });
+}
 for (let i = 0; i < 12; i++) {
   if (i === 3) continue; // místo pro datum
   const a = (i / 12) * Math.PI * 2;
-  const r = 0.68;
+  const r = 0.66;
+  const big = i % 3 === 0;
   const make = (dx) => {
-    const m = box(i === 0 ? 0.035 : 0.045, i % 3 === 0 ? 0.17 : 0.13, 0.03, M.lume);
-    m.position.set(Math.sin(a) * r + dx, Math.cos(a) * r, 0.015);
-    m.rotation.z = -a;
-    dial.add(m);
+    const g = new THREE.Group();
+    const w = i === 0 ? 0.04 : big ? 0.055 : 0.045, h = big ? 0.19 : 0.14;
+    g.add(new THREE.Mesh(indexGeo(w, h, 0.02), M.polished));
+    const fill = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.45, h * 0.8), M.lume);
+    fill.position.z = 0.031;
+    g.add(fill);
+    g.position.set(Math.sin(a) * r + dx * Math.cos(a), Math.cos(a) * r - dx * Math.sin(a), 0.002);
+    g.rotation.z = -a;
+    dial.add(g);
   };
-  if (i === 0) { make(-0.03); make(0.03); } else make(0);
+  if (i === 0) { make(-0.032); make(0.032); } else make(0);
 }
+// Šikmý vnitřní prstenec (rehaut) mezi ciferníkem a sklem
+dial.add(lathe([[0.86, 0.0], [0.89, 0.13], [0.9, 0.13], [0.9, 0.0]], M.dark));
 dial.position.z = 0.06;
 layer(dial, 0.75);
 
-// Ručky – pivot je ve středu ciferníku
-function hand(len, w, tail, mat, z) {
-  const g = new THREE.BoxGeometry(w, len + tail, 0.015);
-  g.translate(0, (len - tail) / 2, 0);
-  const m = new THREE.Mesh(g, mat);
-  m.position.z = z;
-  return m;
+// Ručky – tvar "meč", leštěné hrany s luminiscenční výplní
+function swordHand(len, w, tail, z, lumeMat) {
+  const g = new THREE.Group();
+  const s = new THREE.Shape();
+  s.moveTo(-w * 0.35, -tail);
+  s.lineTo(-w * 0.5, len * 0.2);
+  s.lineTo(-w * 0.42, len * 0.86);
+  s.lineTo(0, len);
+  s.lineTo(w * 0.42, len * 0.86);
+  s.lineTo(w * 0.5, len * 0.2);
+  s.lineTo(w * 0.35, -tail);
+  s.lineTo(-w * 0.35, -tail);
+  g.add(new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.012, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.006, bevelSegments: 2 }), M.polished));
+  const f = new THREE.Shape();
+  f.moveTo(-w * 0.28, len * 0.28); f.lineTo(-w * 0.26, len * 0.8); f.lineTo(0, len * 0.9);
+  f.lineTo(w * 0.26, len * 0.8); f.lineTo(w * 0.28, len * 0.28); f.lineTo(-w * 0.28, len * 0.28);
+  const fill = new THREE.Mesh(new THREE.ShapeGeometry(f), lumeMat);
+  fill.position.z = 0.0185;
+  g.add(fill);
+  g.position.z = z;
+  return g;
+}
+function secondsHandMesh() {
+  const g = new THREE.Group();
+  const needle = new THREE.Mesh(new THREE.BoxGeometry(0.012, 1.0, 0.008), M.accent);
+  needle.position.y = 0.3;
+  const tipDot = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.008, 24), M.accent);
+  tipDot.rotation.x = Math.PI / 2;
+  tipDot.position.y = 0.6;
+  const counter = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.16, 0.008), M.accent);
+  counter.position.y = -0.14;
+  g.add(needle, tipDot, counter);
+  g.position.z = 0.06;
+  return g;
 }
 const hands = new THREE.Group();
-const hourHand = hand(0.45, 0.07, 0.08, M.lume, 0.0);
-const minuteHand = hand(0.72, 0.05, 0.1, M.lume, 0.025);
-const secondHand = hand(0.82, 0.014, 0.2, M.accent, 0.05);
-const hub = disc(0.045, 0.02, M.accent, 32);
-hub.position.z = 0.06;
+const hourHand = swordHand(0.46, 0.075, 0.07, 0.0, M.lume);
+const minuteHand = swordHand(0.72, 0.06, 0.09, 0.028, M.lume);
+const secondHand = secondsHandMesh();
+const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.03, 32), M.polished);
+hub.rotation.x = Math.PI / 2;
+hub.position.z = 0.07;
 hands.add(hourHand, minuteHand, secondHand, hub);
-hands.position.z = 0.1;
+hands.position.z = 0.075;
 layer(hands, 1.15);
 
-// Luneta
+// Luneta – leštěná, zaoblená
 const bezel = new THREE.Group();
-bezel.add(lathe([[0.88, 0.17], [1.02, 0.17], [1.035, 0.22], [0.99, 0.28], [0.88, 0.28]], M.polished));
-const pip = disc(0.022, 0.01, M.accent, 16);
-pip.position.set(0, 0.95, 0.27);
-pip.rotation.x = -0.6;
-bezel.add(pip);
+bezel.add(lathe([
+  [0.885, 0.165], [1.025, 0.165], [1.03, 0.19], [1.02, 0.22], [1.0, 0.245], [0.97, 0.262], [0.93, 0.27], [0.885, 0.27],
+], M.polished));
 layer(bezel, 1.55);
 
-// Safírové sklo
-const glass = disc(0.885, 0.025, M.glass);
-glass.position.z = 0.27;
+// Safírové sklo – mírně vypouklé
+const glassR = 5, glassTheta = Math.asin(0.885 / glassR);
+const glassGeo = new THREE.SphereGeometry(glassR, 96, 8, 0, Math.PI * 2, 0, glassTheta);
+glassGeo.rotateX(Math.PI / 2);
+const glass = new THREE.Mesh(glassGeo, M.glass);
+glass.position.z = 0.265 - glassR * Math.cos(glassTheta);
 glass.renderOrder = 10;
 layer(glass, 2.0);
 
-// Řemínky – kvádr ohnutý do oblouku
-function strapGeometry() {
-  const W = 0.78, T = 0.07, straight = 0.25, R = 1.25, L = straight + R * 2.0;
-  const g = new THREE.BoxGeometry(W, L, T, 1, 80, 1);
-  g.translate(0, L / 2, 0);
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-    if (y <= straight) { p.setXYZ(i, x * (1 - y * 0.05), y, z); continue; }
-    const a = (y - straight) / R;
-    const rr = R + z;
-    const taper = 1 - Math.min(0.12, (y - straight) * 0.05);
-    p.setXYZ(i, x * taper, straight + rr * Math.sin(a), (rr * Math.cos(a)) - R);
+// Kožený řemínek ve tvaru smyčky kolem zápěstí
+// Body řemínku leží na kružnici v rovině Y/Z (střed za hodinkami), úhel phi měříme od osy +Z.
+const LOOP_R = 1.56, LOOP_ZC = -1.11, STRAP_T = 0.085;
+const PHI0 = Math.atan2(1.2, -0.13 - LOOP_ZC) - 0.03;
+function loopPoint(phi, r) { return new THREE.Vector3(0, r * Math.sin(phi), LOOP_ZC + r * Math.cos(phi)); }
+
+// Obecné "protažení" průřezu podél smyčky: width(t), radius(t), phi(t) pro t v <0,1>
+function strapSweep({ phiA, phiB, width, radius, steps = 120, tip = false }) {
+  const prof = [];
+  const cr = 0.03, hw = 0.5, ht = STRAP_T / 2;
+  const corners = [[hw - cr, ht - cr, 0], [-hw + cr, ht - cr, Math.PI / 2], [-hw + cr, -ht + cr, Math.PI], [hw - cr, -ht + cr, Math.PI * 1.5]];
+  corners.forEach(([cx, cy, a0]) => {
+    for (let k = 0; k <= 4; k++) {
+      const a = a0 + (k / 4) * (Math.PI / 2);
+      prof.push([cx + Math.cos(a) * cr, cy + Math.sin(a) * cr]);
+    }
+  });
+  const P = prof.length;
+  const pos = [], uv = [], idx = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const phi = phiA + (phiB - phiA) * t;
+    let w = width(t);
+    if (tip && t > 0.94) w *= Math.sqrt(Math.max(0.02, 1 - ((t - 0.94) / 0.06) ** 2)); // zaoblená špička
+    const r = radius(t);
+    const n = new THREE.Vector3(0, Math.sin(phi), Math.cos(phi));
+    for (let j = 0; j < P; j++) {
+      const [px, py] = prof[j];
+      const c = loopPoint(phi, r + py);
+      pos.push(px * w, c.y, c.z);
+      uv.push(j / P, t * Math.abs(phiB - phiA));
+    }
   }
+  for (let i = 0; i < steps; i++) {
+    for (let j = 0; j < P; j++) {
+      const a = i * P + j, b = i * P + ((j + 1) % P), c = (i + 1) * P + j, d = (i + 1) * P + ((j + 1) % P);
+      if (phiB > phiA) idx.push(a, c, b, b, c, d); else idx.push(a, b, c, b, d, c);
+    }
+  }
+  // Uzavření konců
+  [0, steps].forEach((ring, k) => {
+    const base = pos.length / 3;
+    let cx = 0, cy = 0, cz = 0;
+    for (let j = 0; j < P; j++) { cx += pos[(ring * P + j) * 3]; cy += pos[(ring * P + j) * 3 + 1]; cz += pos[(ring * P + j) * 3 + 2]; }
+    pos.push(cx / P, cy / P, cz / P); uv.push(0.5, 0);
+    for (let j = 0; j < P; j++) {
+      const a = ring * P + j, b = ring * P + ((j + 1) % P);
+      const flip = (k === 0) === (phiB > phiA);
+      if (flip) idx.push(base, b, a); else idx.push(base, a, b);
+    }
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
   g.computeVertexNormals();
   return g;
 }
-const sg = strapGeometry();
-const strapTop = new THREE.Mesh(sg, M.strap);
-strapTop.position.set(0, 1.12, -0.12);
-const strapBottom = new THREE.Mesh(sg, M.strap);
-strapBottom.rotation.z = Math.PI;
-strapBottom.position.set(0, -1.12, -0.12);
+
+// Prošití: drobné stehy podél obou okrajů na vnější straně
+function stitches(phiA, phiB, width, radius, from = 0.03, to = 0.97) {
+  const count = Math.floor(Math.abs(phiB - phiA) * LOOP_R / 0.055);
+  const mesh = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.006, 0.026, 2, 6), M.thread, count * 2);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(1, 1, 1);
+  let k = 0;
+  for (let i = 0; i < count; i++) {
+    const t = from + (to - from) * (i / count);
+    const phi = phiA + (phiB - phiA) * t;
+    const r = radius(t) + STRAP_T / 2 + 0.002;
+    const p = loopPoint(phi, r);
+    q.setFromAxisAngle(new THREE.Vector3(1, 0, 0), -phi); // osa Y kapsle = tečna ke smyčce
+    [-1, 1].forEach((sx) => {
+      m.compose(new THREE.Vector3(sx * (width(t) / 2 - 0.055), p.y, p.z), q, s);
+      mesh.setMatrixAt(k++, m);
+    });
+  }
+  return mesh;
+}
+
+const strapTop = new THREE.Group();
+const strapBottom = new THREE.Group();
+{
+  // Horní díl (12 h) s přezkou
+  const wTop = (t) => 0.86 - 0.16 * t;
+  const rTop = () => LOOP_R;
+  const topA = PHI0, topB = THREE.MathUtils.degToRad(168);
+  strapTop.add(new THREE.Mesh(strapSweep({ phiA: topA, phiB: topB, width: wTop, radius: rTop }), M.strap));
+  strapTop.add(stitches(topA, topB, wTop, rTop));
+  // Poutka
+  [154, 143].forEach((deg) => {
+    const phi = THREE.MathUtils.degToRad(deg);
+    const keeperW = wTop((phi - topA) / (topB - topA)) + 0.05;
+    const loop = new THREE.Mesh(strapSweep({
+      phiA: phi - 0.025, phiB: phi + 0.025, width: () => keeperW, radius: () => LOOP_R + 0.02, steps: 2,
+    }), M.strapEdge);
+    loop.scale.set(1, 1, 1);
+    strapTop.add(loop);
+  });
+  // Přezka – rámeček a trn
+  const bPhi = THREE.MathUtils.degToRad(174);
+  const buckle = new THREE.Group();
+  const frameShape = new THREE.Shape();
+  const bw = 0.42, bh = 0.18, rr = 0.07;
+  frameShape.moveTo(-bw + rr, -bh); frameShape.lineTo(bw - rr, -bh); frameShape.quadraticCurveTo(bw, -bh, bw, -bh + rr);
+  frameShape.lineTo(bw, bh - rr); frameShape.quadraticCurveTo(bw, bh, bw - rr, bh); frameShape.lineTo(-bw + rr, bh);
+  frameShape.quadraticCurveTo(-bw, bh, -bw, bh - rr); frameShape.lineTo(-bw, -bh + rr); frameShape.quadraticCurveTo(-bw, -bh, -bw + rr, -bh);
+  const inner = new THREE.Path();
+  const iw = bw - 0.05, ih = bh - 0.05, ir = 0.04;
+  inner.moveTo(-iw + ir, -ih); inner.lineTo(iw - ir, -ih); inner.quadraticCurveTo(iw, -ih, iw, -ih + ir);
+  inner.lineTo(iw, ih - ir); inner.quadraticCurveTo(iw, ih, iw - ir, ih); inner.lineTo(-iw + ir, ih);
+  inner.quadraticCurveTo(-iw, ih, -iw, ih - ir); inner.lineTo(-iw, -ih + ir); inner.quadraticCurveTo(-iw, -ih, -iw + ir, -ih);
+  frameShape.holes.push(inner);
+  const frame = new THREE.Mesh(new THREE.ExtrudeGeometry(frameShape, { depth: 0.03, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 3 }), M.polished);
+  frame.position.z = -0.015;
+  const tongue = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.3, 4, 8), M.polished);
+  tongue.position.set(0, 0.02, 0.03);
+  buckle.add(frame, tongue);
+  const bp = loopPoint(bPhi, LOOP_R + STRAP_T / 2 + 0.02);
+  buckle.position.copy(bp);
+  buckle.rotation.x = -bPhi; // rovina přezky = tečná rovina smyčky
+  strapTop.add(buckle);
+
+  // Dolní díl (6 h) s dírkami; konec prochází přezkou a leží navrch
+  const wBot = (t) => 0.86 - 0.18 * Math.min(1, t * 1.1);
+  const botA = -PHI0, botB = THREE.MathUtils.degToRad(-197);
+  const rBot = (t) => {
+    const deg = THREE.MathUtils.radToDeg(botA + (botB - botA) * t);
+    const k = THREE.MathUtils.smoothstep(-deg, 176, 188);
+    return LOOP_R + k * (STRAP_T + 0.01);
+  };
+  strapBottom.add(new THREE.Mesh(strapSweep({ phiA: botA, phiB: botB, width: wBot, radius: rBot, tip: true }), M.strap));
+  strapBottom.add(stitches(botA, botB, wBot, rBot, 0.03, 0.93));
+  // Dírky
+  [-148, -156, -164].forEach((deg) => {
+    const phi = THREE.MathUtils.degToRad(deg);
+    const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.01, 20), M.strapEdge);
+    const p = loopPoint(phi, LOOP_R + STRAP_T / 2 + 0.001);
+    hole.position.copy(p);
+    hole.rotation.x = -phi + Math.PI / 2;
+    strapBottom.add(hole);
+  });
+}
 watch.add(strapTop, strapBottom);
 
 /* ---------- Animační stav (ovládá ho scroll) ---------- */
-const state = { x: 1.3, y: -0.1, rx: 0.2, ry: -0.35, rz: 0, s: 1, explode: 0 };
+const state = { x: 1.75, y: -0.1, rx: 0.2, ry: -0.35, rz: 0, s: 1, explode: 0 };
 const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
 window.addEventListener('pointermove', (e) => {
   mouse.tx = (e.clientX / window.innerWidth) * 2 - 1;
@@ -392,8 +631,8 @@ function tick() {
 
   const e = state.explode;
   layers.forEach((l) => { l.obj.position.z = l.baseZ + l.offset * e; });
-  strapTop.position.y = 1.12 + e * 0.9;
-  strapBottom.position.y = -1.12 - e * 0.9;
+  strapTop.position.y = e * 0.9;
+  strapBottom.position.y = -e * 0.9;
 
   // Strojek běží
   if (!reduceMotion) {
