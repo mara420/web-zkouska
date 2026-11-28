@@ -192,7 +192,7 @@ function applyConfig(group) {
   });
   const mf = CFG.metal[choice.metal] === 'none' ? '' : CFG.metal[choice.metal];
   document.querySelectorAll('.back-inner img').forEach((img) => { img.style.filter = `${mf} brightness(.82) contrast(1.05)`; });
-  document.querySelector('.caseback').style.filter = `${mf} drop-shadow(0 0 2px rgba(0,0,0,.6))`;
+  document.querySelector('.cb-ring').style.filter = `${mf} drop-shadow(0 0 2px rgba(0,0,0,.6))`;
   syncLens();
   document.getElementById('cfg-price').textContent = fmt(priceNow());
   if (window.gsap && !reduceMotion) {
@@ -279,6 +279,24 @@ function showLens(key, sideX) {
   lens.classList.add('on'); lensCap.classList.add('on');
 }
 
+
+// Stupnice kolem hodinek (jako luneta potápěčských hodinek), otáčí se se scrollem
+const hud = document.getElementById('hud');
+(() => {
+  const ns = 'http://www.w3.org/2000/svg';
+  let h = '<defs><path id="hudText" d="M0,-468 A468,468 0 1,1 -0.1,-468"/></defs>';
+  h += '<circle r="440" class="hud-c"/><circle r="372" class="hud-c thin"/>';
+  for (let i = 0; i < 120; i++) {
+    const big = i % 10 === 0, mid = i % 5 === 0;
+    const r1 = 440, r2 = big ? 404 : mid ? 418 : 428;
+    const a = (i / 120) * Math.PI * 2;
+    h += `<line x1="${(Math.sin(a) * r1).toFixed(1)}" y1="${(-Math.cos(a) * r1).toFixed(1)}" x2="${(Math.sin(a) * r2).toFixed(1)}" y2="${(-Math.cos(a) * r2).toFixed(1)}" class="${big ? 'b' : ''}"/>`;
+    if (big) h += `<text x="${(Math.sin(a) * 388).toFixed(1)}" y="${(-Math.cos(a) * 388 + 5).toFixed(1)}" transform="rotate(${i * 3} ${(Math.sin(a) * 388).toFixed(1)} ${(-Math.cos(a) * 388).toFixed(1)})">${i * 2.5}</text>`;
+  }
+  h += '<text class="hud-t"><textPath href="#hudText">KAIRO · ABYSS 300 · AUTOMATIC K-300 · 70 H · OCEL 904L · SAFÍR · 300 M / 1000 FT · KAIRO · ABYSS 300 · AUTOMATIC K-300 ·</textPath></text>';
+  hud.innerHTML = h;
+})();
+
 // Popisky součástek
 const LABELS = {
   crystal: 'Safírové sklo',
@@ -290,6 +308,7 @@ const LABELS = {
   crown: 'Šroubovací korunka',
   strapTop: 'Náramek, horní díl',
   strapBottom: 'Náramek, spona',
+  caseback: 'Safírové dno se šrouby',
 };
 const labelsBox = document.getElementById('labels');
 const labelEls = Object.entries(LABELS).map(([key, text]) => {
@@ -382,14 +401,15 @@ function start() {
     ring: { z: 320 },
     bezel: { z: 420 },
     crown: { xPercent: 30, z: 60 },
-    back: { z: -160 },
+    back: { z: -170 },
+    caseback: { z: -340 },
     crystal: { z: 530, opacity: 1 },
   };
   if (mobile) Object.values(EXPLODED).forEach((v) => { v.z *= 0.45; });
   const ASSEMBLED = {
     strapTop: { yPercent: 0, z: 0 }, strapBottom: { yPercent: 0, z: 0 }, case: { z: 0 },
     movement: { z: 0, opacity: 0 }, dial: { z: 0 }, ring: { z: 0 }, bezel: { z: 0 },
-    crown: { xPercent: 0, z: 0 }, crystal: { z: 0, opacity: 0 }, back: { z: -14 },
+    crown: { xPercent: 0, z: 0 }, crystal: { z: 0, opacity: 0 }, back: { z: -14 }, caseback: { z: -16 },
   };
 
   const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' }, paused: true });
@@ -542,6 +562,7 @@ function start() {
     tx += (mx - tx) * 0.06; ty += (my - ty) * 0.06;
     const tt = performance.now() / 1000;
     tilt.style.transform = `rotateY(${tx * 12 + Math.sin(tt * 0.6) * 9}deg) rotateX(${-ty * 9 + Math.sin(tt * 0.45) * 4}deg) rotateZ(${Math.sin(tt * 0.3) * 1.5}deg)`;
+    hud.style.transform = `translate(-50%, -50%) rotateX(${-ty * 9}deg) rotateY(${tx * 12}deg) rotate(${current * 540 + tt * 2}deg)`;
     progressEl.style.width = (target * 100).toFixed(2) + '%';
     depthBar.style.transform = `scaleY(${current})`;
     setDepth(current);
