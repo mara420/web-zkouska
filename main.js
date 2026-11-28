@@ -359,11 +359,12 @@ function start() {
     dial: { ...base, ...focus(0.48, 0.52, S(1.12, 1.05)), ...side(0.17), rotation: 0 },
     crown: { ...base, ...focus(0.84, 0.49, S(1.12, 1.05)), ...side(0.16), rotation: -4 },
     bracelet: { ...base, ...focus(0.45, 0.8, S(1.12, 1.05)), ...side(-0.17), rotation: 0 },
-    wrist: { ...base, scale: S(0.8, 0.78), rotation: 8 },
-    explode: { ...base, scale: S(0.64, 0.62), rotationX: 54, rotation: -30, xPercent: 5.7 + S(10, 0), yPercent: 1.3 + S(20, 30) },
-    colors: { ...base, scale: S(0.82, 0.72), rotation: -4, rotationY: 360, xPercent: 5.7 + S(20, 0) },
-    specs: { ...base, scale: S(0.74, 0.66), rotation: 10, rotationY: 374, xPercent: 5.7 + S(-20, 0) },
-    cta: { ...base, scale: S(0.5, 0.46), yPercent: 1.3 + S(-22, -8), rotation: 0, rotationY: 360 },
+    // před přistáním na ruce se hodinky přetočí kolem osy (flip)
+    wrist: { ...base, scale: S(0.8, 0.78), rotation: 8, rotationY: 360 },
+    explode: { ...base, scale: S(0.64, 0.62), rotationX: 54, rotation: -30, rotationY: 360, xPercent: 5.7 + S(10, 0), yPercent: 1.3 + S(20, 30) },
+    colors: { ...base, scale: S(0.82, 0.72), rotation: -4, rotationY: 720, xPercent: 5.7 + S(20, 0) },
+    specs: { ...base, scale: S(0.74, 0.66), rotation: 10, rotationY: 734, xPercent: 5.7 + S(-20, 0) },
+    cta: { ...base, scale: S(0.5, 0.46), yPercent: 1.3 + S(-22, -8), rotation: 0, rotationY: 720 },
     // (po rozkladu se hodinky otočily o 360° kolem svislé osy, proto rotationY +360 u dalších sekcí)
   };
   // Rozložení: posun vrstev do hloubky (z) a do stran
@@ -404,7 +405,11 @@ function start() {
       const hold = key === 'explode' ? 0 : (innerHeight * (key === 'wrist' ? 0.45 : 0.22)) / maxScroll();
       const tStart = Math.max(prevT, t - hold);
       const d = Math.max(0.001, tStart - prevT);
-      tl.fromTo(watch, { ...KEYS[prevKey] }, { ...KEYS[key], duration: d, ease: 'power2.inOut', immediateRender: false }, prevT);
+      tl.fromTo(watch, { ...KEYS[prevKey] }, { ...KEYS[key], duration: d, ease: key === 'wrist' ? 'power3.inOut' : 'power2.inOut', immediateRender: false }, prevT);
+      if (key === 'wrist') {
+        // během flipu přejede po hodinkách světlo a lupa/pruhy zmizí
+        tl.fromTo('#sweep', { backgroundPosition: '120% 0' }, { backgroundPosition: '-120% 0', duration: d * 0.5, ease: 'power2.inOut', immediateRender: false }, prevT + d * 0.4);
+      }
       if (key === 'explode') {
         const h = innerHeight;
         const tFull = at(sec, h * 1.0);
@@ -414,8 +419,8 @@ function start() {
         tl.fromTo(lab, { v: 0 }, { v: 1, immediateRender: false, duration: (tFull - t) * 0.4, onUpdate: () => { labelsOn = lab.v; } }, t + (tFull - t) * 0.6);
         // rozložené hodinky se postaví a otočí o 360° kolem své svislé osy (uvidíte i záda)
         const tSpin = at(sec, h * 1.35);
-        KEYS.explodeUp = { ...KEYS.explode, rotationX: 8, rotation: 0, rotationY: 0, yPercent: 1.3 + S(4, 14), xPercent: 5.7 + S(14, 0) };
-        KEYS.explodeEnd = { ...KEYS.explodeUp, rotationY: 360 };
+        KEYS.explodeUp = { ...KEYS.explode, rotationX: 8, rotation: 0, rotationY: 360, yPercent: 1.3 + S(4, 14), xPercent: 5.7 + S(14, 0) };
+        KEYS.explodeEnd = { ...KEYS.explodeUp, rotationY: 720 };
         tl.fromTo(lab, { v: 1 }, { v: 0, immediateRender: false, duration: (tSpin - tFull) * 0.5, onUpdate: () => { labelsOn = lab.v; } }, tFull);
         tl.fromTo(watch, { ...KEYS.explode }, { ...KEYS.explodeUp, duration: tSpin - tFull, ease: 'power2.inOut', immediateRender: false }, tFull);
         tl.fromTo(watch, { ...KEYS.explodeUp }, { ...KEYS.explodeEnd, duration: tHold - tSpin, ease: 'sine.inOut', immediateRender: false }, tSpin);
@@ -439,17 +444,30 @@ function start() {
   }
   build();
 
-  // Detaily: filmové pruhy nahoře a dole, rozostřené pozadí
-  document.querySelectorAll('.detail').forEach((sec) => ScrollTrigger.create({
-    trigger: sec, start: 'top 45%', end: 'bottom 55%',
-    onToggle: (self) => {
-      sec.classList.toggle('cine-on', self.isActive);
-      const any = !!document.querySelector('.detail.cine-on');
-      html.classList.toggle('cine', any);
-      if (self.isActive) showLens(sec.dataset.key, mobile ? 0 : (KEYS[sec.dataset.key].x || 0));
-      else if (!any) showLens(null);
-    },
+  // Detaily: filmové pruhy a lupa zůstanou zapnuté přes všechny detaily, lupa jen plynule přejíždí
+  const details = [...document.querySelectorAll('.detail')];
+  ScrollTrigger.create({
+    trigger: details[0], endTrigger: details[details.length - 1], start: 'top 45%', end: 'bottom 55%',
+    onToggle: (self) => { html.classList.toggle('cine', self.isActive); if (!self.isActive) showLens(null); },
+  });
+  details.forEach((sec) => ScrollTrigger.create({
+    trigger: sec, start: 'top 50%', end: 'bottom 50%',
+    onToggle: (self) => { if (self.isActive) showLens(sec.dataset.key, mobile ? 0 : (KEYS[sec.dataset.key].x || 0)); },
   }));
+
+  // Texty plynule najíždějí a odjíždějí kolem pevných hodinek (žádné rámečky, žádné předěly)
+  document.querySelectorAll('main > section').forEach((sec) => {
+    const card = sec.querySelector('.card, .hero-inner');
+    if (!card || sec.classList.contains('wrist')) return;
+    const key = sec.dataset.key;
+    const long = key === 'explode';
+    const tlc = gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: 0.8 } });
+    const inEnd = long ? 0.12 : 0.32, outStart = long ? 0.8 : 0.66;
+    if (key !== 'hero') tlc.fromTo(card, { autoAlpha: 0, y: 90, filter: 'blur(10px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: inEnd, ease: 'power2.out' }, 0);
+    else tlc.set(card, { autoAlpha: 1 }, 0);
+    tlc.set({}, {}, outStart);
+    if (key !== 'cta') tlc.to(card, { autoAlpha: 0, y: -90, filter: 'blur(10px)', duration: 1 - outStart, ease: 'power2.in' }, outStart);
+  });
 
   setupScenes();
 

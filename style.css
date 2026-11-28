@@ -276,12 +276,9 @@ main { z-index: 2; }
 .backdrop { transition: filter 1.2s ease, opacity 1.2s ease; }
 .cine .backdrop { filter: blur(6px); opacity: .6; }
 .cine .orbit { opacity: 0 !important; }
-.cine .nav { opacity: 0; pointer-events: none; }
 .nav { transition: opacity .6s ease; }
 
 /* Karty s textem se odkrývají maskou */
-.js .glass-card { clip-path: inset(100% 0 0 0 round 18px); transition: clip-path 1.3s cubic-bezier(.7,0,.2,1); }
-.js .glass-card.in { clip-path: inset(0 0 0 0 round 18px); }
 @media (prefers-reduced-motion: reduce) { .js .glass-card { clip-path: none; transition: none; } }
 
 /* ---------- Na ruce: filmové scény s našimi hodinkami ---------- */
@@ -391,3 +388,15 @@ button.btn { border: 0; cursor: pointer; font-size: 1rem; }
 .lens-cap b { font: 500 .7rem/1 "Space Grotesk", sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); margin-right: 10px; }
 .lens-cap.on { opacity: 1; }
 .noanim .lens, .reduce .lens, .noanim .lens-cap, .reduce .lens-cap { display: none; }
+
+/* ---------- Jedna plynulá sekvence: text volně kolem hodinek, bez rámečků ---------- */
+.glass-card { background: none; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; padding: clamp(8px, 2vw, 24px); }
+.card h2, .card p, .hero-inner, .specs { text-shadow: 0 2px 24px rgba(0,0,0,.55); }
+.card, .hero-inner { will-change: transform, opacity, filter; }
+.config .swatch { background: rgba(7,8,11,.35); backdrop-filter: blur(6px); }
+.lens { transition: clip-path 1s cubic-bezier(.7,0,.2,1), opacity .5s ease, transform 1.1s cubic-bezier(.2,.7,.2,1), left 1s cubic-bezier(.6,0,.2,1), top 1s cubic-bezier(.6,0,.2,1); }
+.lens-cap { transition: opacity .6s ease .5s, left 1s cubic-bezier(.6,0,.2,1), top 1s cubic-bezier(.6,0,.2,1); }
+.modal-box { background: rgba(10, 11, 15, .82); border: 1px solid var(--line); }
+@media (max-width: 760px) {
+  .card.glass-card { background: linear-gradient(to top, rgba(5,6,8,.75), rgba(5,6,8,.35)); border-radius: 18px; padding: 18px; }
+}
