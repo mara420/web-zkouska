@@ -52,9 +52,6 @@ a { color: inherit; }
 .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(52, 208, 127, 0.35); }
 .btn-small { padding: 9px 18px; font-size: 0.9rem; }
 
-#scene { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
-.nogl { position: fixed; bottom: 16px; left: 16px; right: 16px; z-index: 5; color: var(--muted); text-align: center; }
-
 main { position: relative; z-index: 1; }
 section { padding: 0 clamp(16px, 6vw, 96px); }
 
@@ -172,17 +169,10 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
   font-family: "Space Grotesk", sans-serif; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; will-change: transform, opacity; }
 .lbl i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(52,208,127,.2); flex: none; }
 .lbl b { width: 42px; height: 1px; background: rgba(242,239,232,.45); flex: none; }
-.lbl span { background: rgba(7,8,11,.6); padding: 4px 8px; border-radius: 6px; }
+.lbl span { color: var(--fg); background: rgba(7,8,11,.6); padding: 4px 8px; border-radius: 6px; }
 @media (max-width: 760px) { .lbl { font-size: 0.65rem; } .lbl b { width: 18px; } }
 @media (max-width: 760px) { .light .card { background: rgba(255,255,255,.55); border-color: rgba(0,0,0,.08); } }
 
-/* ---------- Pojistka bez 3D ---------- */
-.fallback { display: none; }
-.no3d .fallback { display: block; position: fixed; right: max(16px, 4vw); top: 50%; transform: translateY(-50%); height: min(86vh, 920px); width: auto; max-width: 60vw; object-fit: contain; z-index: 0; -webkit-mask-image: radial-gradient(closest-side, #000 75%, transparent); mask-image: radial-gradient(closest-side, #000 75%, transparent); }
-.no3d #scene { display: none; }
-@media (max-width: 760px) { .no3d .fallback { top: 12vh; transform: none; left: 50%; right: auto; translate: -50% 0; height: 46vh; } }
-
-.features strong { white-space: nowrap; }
 
 /* Popisky součástek vlevo od bodu */
 .lbl.flip { flex-direction: row-reverse; }
@@ -193,9 +183,71 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
   font: 500 0.72rem/1 "Space Grotesk", sans-serif; letter-spacing: .08em; color: var(--muted); }
 .depth-track { width: 2px; height: 28vh; background: var(--line); position: relative; overflow: hidden; border-radius: 2px; }
 .depth-track span { position: absolute; inset: 0; background: var(--accent); transform-origin: top; transform: scaleY(0); }
-.no3d .depth { display: none; }
-@media (max-width: 760px) { .depth { top: auto; bottom: 16px; transform: none; } .depth-track { height: 14vh; } }
+@media (max-width: 760px) { .depth { display: none; } }
 
-/* Text u rozložených hodinek: vlevo dole, aby nepřekrýval součástky */
-.explode .card.center { margin: 0; text-align: left; max-width: 26rem; }
-.explode .card.center h2 { font-size: clamp(1.8rem, 3.4vw, 2.8rem); }
+/* ---------- Pozadí ---------- */
+.backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.glow { position: absolute; left: 50%; top: 50%; width: 120vmax; height: 120vmax; translate: -50% -50%;
+  background: radial-gradient(closest-side, rgba(28, 120, 70, .28), rgba(16, 60, 45, .12) 45%, transparent 70%); }
+.bigword { position: absolute; top: 50%; left: 0; translate: 0 -50%; white-space: nowrap; will-change: transform;
+  font: 700 clamp(8rem, 26vw, 24rem)/1 "Space Grotesk", sans-serif; letter-spacing: -0.04em;
+  color: transparent; -webkit-text-stroke: 1px rgba(242, 239, 232, .07); }
+.bubbles i { position: absolute; bottom: -20px; width: var(--s); height: var(--s); border-radius: 50%;
+  border: 1px solid rgba(180, 255, 215, .25); background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.35), transparent 60%);
+  animation: rise var(--d) linear infinite; animation-delay: var(--del); opacity: .7; }
+@keyframes rise { to { transform: translate3d(var(--dx), -115vh, 0); } }
+@media (prefers-reduced-motion: reduce) { .bubbles { display: none; } }
+
+/* ---------- Hodinky uprostřed ---------- */
+.stage { position: fixed; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none; perspective: 1600px; }
+.tilt { transform-style: preserve-3d; will-change: transform; }
+.watch { position: relative; width: min(70vh, 84vw); aspect-ratio: 1600 / 1716; transform-style: preserve-3d; will-change: transform; }
+.part { position: absolute; inset: 0; will-change: transform; }
+.part img { width: 100%; height: 100%; display: block; -webkit-user-drag: none; }
+.part[data-part="bezel"] img { transition: filter .9s cubic-bezier(.2,.7,.2,1); }
+.movement, .crystal { inset: auto; left: 44.3%; top: 48.7%; translate: -50% -50%; border-radius: 50%; }
+.movement { width: 58%; aspect-ratio: 1; opacity: 0; }
+.movement svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 20px 40px rgba(0,0,0,.6)); }
+.crystal { width: 61.2%; aspect-ratio: 1; opacity: 0;
+  background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.45), rgba(255,255,255,.06) 28%, transparent 46%),
+              linear-gradient(135deg, rgba(190, 235, 255, .16), rgba(255,255,255,.02) 60%, rgba(190,235,255,.12));
+  box-shadow: inset 0 0 0 2px rgba(220, 240, 255, .35), inset 0 0 40px rgba(200, 235, 255, .18); }
+.shadow { position: absolute; left: 10%; right: 10%; top: 12%; bottom: 8%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0,0,0,.65), transparent); filter: blur(30px); transform: translateZ(-60px) translateY(6%); }
+.sweep { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 42%, rgba(255,255,255,.22) 50%, transparent 58%) 0 0 / 300% 100% no-repeat;
+  background-position: 120% 0;
+  -webkit-mask: url(assets/kairo-abyss.webp) center / 100% 100% no-repeat; mask: url(assets/kairo-abyss.webp) center / 100% 100% no-repeat;
+  transform: translateZ(1px); }
+.anchor { position: absolute; width: 1px; height: 1px; }
+
+/* Text u hodinek: karty jsou užší, aby hodinky zůstaly vidět */
+.card { max-width: 25rem; position: relative; z-index: 2; }
+.hero { position: relative; z-index: 2; }
+main { z-index: 2; }
+
+/* Orbit: údaje, které krouží kolem hodinek */
+.orbit { position: absolute; left: 50%; top: 50%; width: 0; height: 0; will-change: transform; }
+.orbit span { position: absolute; left: 0; top: 0; white-space: nowrap;
+  transform: rotate(var(--a)) translateX(min(48vh, 50vw)) rotate(calc(-1 * var(--a))) translate(-50%, -50%);
+  font: 500 .78rem/1 "Space Grotesk", sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--fg);
+  padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(7,8,11,.55); backdrop-filter: blur(6px); }
+.orbit span::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 8px; vertical-align: 1px; }
+@media (max-width: 760px) { .orbit span { font-size: .62rem; padding: 6px 10px; transform: rotate(var(--a)) translateX(36vw) rotate(calc(-1 * var(--a))) translate(-50%, -50%); } }
+
+.explode { height: 320vh; }
+.explode-sticky { position: sticky; top: 0; height: 100vh; display: flex; align-items: flex-end; padding-bottom: 8vh; }
+.explode .card h2 { font-size: clamp(1.8rem, 3.4vw, 2.8rem); }
+
+/* Statický obrázek: jen když se animace nenačtou (např. bez internetu na knihovny) */
+.static-watch { display: none; }
+.noanim .stage { display: none; }
+.noanim .static-watch { display: block; position: fixed; left: 50%; top: 50%; translate: -50% -50%; width: min(70vh, 84vw); height: auto; z-index: 1; }
+.noanim .orbit, .noanim .depth { display: none; }
+
+@media (max-width: 760px) {
+  .watch { width: 84vw; }
+  .stage { place-items: start center; padding-top: 14vh; }
+}
+.labels { z-index: 3; }
+.intro { transform-style: preserve-3d; }

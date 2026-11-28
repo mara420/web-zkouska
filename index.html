@@ -7,21 +7,19 @@
   <meta name="description" content="KAIRO Abyss 300: potápěčské hodinky z oceli se zelenou keramickou lunetou a safírovým sklem. Vodotěsnost 300 m.">
   <meta property="og:title" content="KAIRO Abyss 300">
   <meta property="og:description" content="Potápěčské hodinky, které se nebojí hloubky.">
-  <meta name="theme-color" content="#07080b">
+  <meta property="og:image" content="assets/kairo-abyss.jpg">
+  <meta name="theme-color" content="#06080a">
   <script>document.documentElement.classList.add("js","loading")</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/p-dial.webp">
+  <link rel="preload" as="image" href="assets/p-bezel.webp">
   <link rel="stylesheet" href="style.css">
-  <script type="importmap">
-  { "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-  } }
-  </script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+  <script src="main.js" defer></script>
 </head>
 <body>
   <div class="loader" id="loader" aria-hidden="true">
@@ -44,15 +42,70 @@
     <a href="#objednat" class="btn btn-small">Předobjednat</a>
   </header>
 
-  <canvas id="scene" role="img" aria-label="3D model potápěčských hodinek KAIRO Abyss 300 se zelenou keramickou lunetou, černým ciferníkem a ocelovým náramkem. Ručky ukazují skutečný čas."></canvas>
-  <img class="fallback" src="hodinky.jpg" alt="Potápěčské hodinky KAIRO Abyss 300 se zelenou lunetou a ocelovým náramkem" width="440" height="480">
-  <p class="nogl" id="nogl" hidden>3D model se v tomto prohlížeči nespustil (chybí WebGL), proto vidíte jen obrázek hodinek.</p>
+  <!-- Pozadí: světlo, bublinky a velký nápis, který se posouvá -->
+  <div class="backdrop" aria-hidden="true">
+    <div class="glow"></div>
+    <div class="bigword"><span>ABYSS 300 ✦ ABYSS 300 ✦ ABYSS 300 ✦&nbsp;</span></div>
+    <div class="bubbles" id="bubbles"></div>
+  </div>
+
+  <!-- Hodinky: stojí uprostřed obrazovky, při scrollu se přibližují a rozkládají -->
+  <div class="stage" aria-hidden="true">
+    <div class="orbit" id="orbit">
+      <span style="--a:0deg">300 m</span>
+      <span style="--a:90deg">41 mm</span>
+      <span style="--a:180deg">70 h rezerva</span>
+      <span style="--a:270deg">Ocel 904L</span>
+    </div>
+    <div class="intro" id="intro">
+    <div class="tilt" id="tilt">
+      <div class="watch" id="watch">
+        <div class="shadow"></div>
+        <div class="part" data-part="strapTop"><img src="assets/p-strap-top.webp" alt="" width="1600" height="1716"><i class="anchor" style="left:44%;top:6%"></i></div>
+        <div class="part" data-part="strapBottom"><img src="assets/p-strap-bottom.webp" alt="" width="1600" height="1716"><i class="anchor" style="left:46%;top:95%"></i></div>
+        <div class="part" data-part="case"><img src="assets/p-case.webp" alt="" width="1600" height="1716"><i class="anchor" style="left:15%;top:20%"></i></div>
+        <div class="part movement" data-part="movement">
+          <svg viewBox="-100 -100 200 200" aria-hidden="true">
+            <defs>
+              <radialGradient id="mvBase" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#d9dde1"/><stop offset=".6" stop-color="#8d949b"/><stop offset="1" stop-color="#4b5157"/></radialGradient>
+              <pattern id="stripes" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><rect width="8" height="8" fill="none"/><rect width="4" height="8" fill="rgba(255,255,255,.12)"/></pattern>
+              <linearGradient id="rotor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f3f5"/><stop offset=".5" stop-color="#9aa1a8"/><stop offset="1" stop-color="#e3e6e9"/></linearGradient>
+            </defs>
+            <circle r="98" fill="url(#mvBase)"/>
+            <circle r="98" fill="url(#stripes)"/>
+            <circle r="98" fill="none" stroke="#2c3135" stroke-width="2"/>
+            <g class="mv-balance" transform="translate(-42 38)">
+              <circle r="22" fill="none" stroke="#c9a45c" stroke-width="3"/>
+              <circle r="2.5" fill="#8b1d2c"/>
+              <path d="M-22 0H22M0-22V22" stroke="#c9a45c" stroke-width="2"/>
+            </g>
+            <g fill="#8b1d2c"><circle cx="30" cy="-46" r="3"/><circle cx="52" cy="-10" r="3"/><circle cx="-10" cy="-60" r="3"/><circle cx="18" cy="56" r="3"/><circle cx="-64" cy="-14" r="3"/></g>
+            <g fill="none" stroke="#5b6167" stroke-width="1.2"><circle cx="30" cy="-46" r="9"/><circle cx="52" cy="-10" r="9"/><circle cx="18" cy="56" r="9"/></g>
+            <g class="mv-rotor">
+              <path d="M0 0 L-88 -20 A90 90 0 0 1 88 -20 Z" fill="url(#rotor)" stroke="#5b6167" stroke-width="1"/>
+              <text x="0" y="-52" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11" letter-spacing="3" fill="#3a3f44">KAIRO · K-300</text>
+              <circle r="8" fill="#c9cdd1" stroke="#5b6167"/>
+            </g>
+          </svg>
+          <i class="anchor" style="left:22%;top:72%"></i>
+        </div>
+        <div class="part" data-part="dial"><img src="assets/p-dial.webp" alt="" width="1600" height="1716"><i class="anchor" style="left:58%;top:58%"></i></div>
+        <div class="part" data-part="ring"><img src="assets/p-ring.webp" alt="" width="1600" height="1716"><i class="anchor" style="left:63%;top:30%"></i></div>
+        <div class="part" data-part="bezel" id="bezel"><img src="assets/p-bezel.webp" alt="" width="1600" height="1716"><i class="anchor" style="left:17%;top:70%"></i></div>
+        <div class="part" data-part="crown"><img src="assets/p-crown.webp" alt="" width="1600" height="1716"><i class="anchor" style="left:93%;top:48.7%"></i></div>
+        <div class="part crystal" data-part="crystal"><i class="anchor" style="left:50%;top:12%"></i></div>
+        <div class="sweep" id="sweep"></div>
+      </div>
+    </div>
+    </div>
+  </div>
+  <img class="static-watch" src="assets/kairo-abyss.webp" alt="Potápěčské hodinky KAIRO Abyss 300 se zelenou keramickou lunetou, černým ciferníkem a ocelovým náramkem" width="1600" height="1716">
 
   <div class="labels" id="labels" aria-hidden="true"></div>
   <div class="depth" aria-hidden="true"><span class="depth-track"><span id="depth-bar"></span></span><span id="depth-value">0 m</span></div>
 
   <main id="obsah">
-    <section class="hero" id="top">
+    <section class="hero" id="top" data-key="hero">
       <p class="eyebrow reveal">KAIRO Abyss 300</p>
       <h1 class="reveal">Ponořte se<br>hlouběji.</h1>
       <p class="lead reveal">Potápěčské hodinky z oceli se zelenou keramickou lunetou. Vodotěsné do 300 metrů.</p>
@@ -66,15 +119,15 @@
       </div>
     </div>
 
-    <section class="panel right" id="manifest">
-      <div class="card">
+    <section class="panel right" id="manifest" data-key="manifest">
+      <div class="card glass-card">
         <p class="eyebrow reveal">Manifest</p>
         <h2 class="reveal">Navrženo pod hladinou.<br>Nošeno všude.</h2>
         <p class="reveal">Abyss 300 vznikly pro potápění, ale sedí stejně dobře k obleku. Žádná baterie, žádné nabíjení. Jen ocel, safír a strojek, který se natahuje pohybem ruky.</p>
       </div>
     </section>
 
-    <section class="panel left detail" id="detaily">
+    <section class="panel right detail" data-key="bezel">
       <div class="card glass-card">
         <p class="eyebrow reveal">Detail · Luneta</p>
         <h2 class="reveal">Otočná luneta,<br>120 cvaknutí.</h2>
@@ -82,7 +135,7 @@
       </div>
     </section>
 
-    <section class="panel right detail">
+    <section class="panel left detail" data-key="dial">
       <div class="card glass-card">
         <p class="eyebrow reveal">Detail · Ciferník</p>
         <h2 class="reveal">Čitelný i ve tmě<br>pod hladinou.</h2>
@@ -90,7 +143,7 @@
       </div>
     </section>
 
-    <section class="panel left detail">
+    <section class="panel left detail" data-key="crown">
       <div class="card glass-card">
         <p class="eyebrow reveal">Detail · Korunka</p>
         <h2 class="reveal">Trojité těsnění.<br>Chráněná korunka.</h2>
@@ -98,7 +151,7 @@
       </div>
     </section>
 
-    <section class="panel right detail">
+    <section class="panel right detail" data-key="bracelet">
       <div class="card glass-card">
         <p class="eyebrow reveal">Detail · Náramek</p>
         <h2 class="reveal">Ocel, která<br>sedí jako kůže.</h2>
@@ -106,32 +159,32 @@
       </div>
     </section>
 
-    <section class="explode" id="uvnitr">
+    <section class="explode" id="uvnitr" data-key="explode">
       <div class="explode-sticky">
-        <div class="card center">
+        <div class="card glass-card">
           <p class="eyebrow reveal">Uvnitř</p>
           <h2 class="reveal">212 součástek.<br>Každá na svém místě.</h2>
-          <p class="reveal">Pouzdro, luneta, ciferník, strojek i spona. Podívejte se, z čeho se hodinky skládají.</p>
+          <p class="reveal">Sklo, luneta, ciferník, strojek i pouzdro. Pokračujte ve scrollování a hodinky se rozloží.</p>
         </div>
       </div>
     </section>
 
-    <section class="panel left" id="barvy">
-      <div class="card">
+    <section class="panel left" id="barvy" data-key="colors">
+      <div class="card glass-card">
         <p class="eyebrow reveal">Barvy</p>
         <h2 class="reveal">Čtyři lunety.<br>Jeden charakter.</h2>
-        <p class="reveal">Vyzkoušejte si je přímo na modelu.</p>
+        <p class="reveal">Vyzkoušejte si je přímo na hodinkách.</p>
         <div class="swatches reveal" role="group" aria-label="Barva lunety">
-          <button class="swatch" data-bezel="green" style="--c:#0d6a35" aria-pressed="true">Zelená</button>
+          <button class="swatch" data-bezel="green" style="--c:#0e6b38" aria-pressed="true">Zelená</button>
           <button class="swatch" data-bezel="black" style="--c:#16181b" aria-pressed="false">Černá</button>
-          <button class="swatch" data-bezel="blue" style="--c:#123b86" aria-pressed="false">Modrá</button>
-          <button class="swatch" data-bezel="pepsi" style="--c:linear-gradient(90deg,#123b86 50%,#9e1d2b 50%)" aria-pressed="false">Modro-červená</button>
+          <button class="swatch" data-bezel="blue" style="--c:#1a3f8f" aria-pressed="false">Modrá</button>
+          <button class="swatch" data-bezel="red" style="--c:#7d1b2a" aria-pressed="false">Vínová</button>
         </div>
       </div>
     </section>
 
-    <section class="panel right" id="parametry">
-      <div class="card">
+    <section class="panel right" id="parametry" data-key="specs">
+      <div class="card glass-card">
         <p class="eyebrow reveal">Parametry</p>
         <h2 class="reveal">Čísla, která<br>nelžou.</h2>
         <dl class="specs reveal">
@@ -145,7 +198,7 @@
       </div>
     </section>
 
-    <section class="cta" id="objednat">
+    <section class="cta" id="objednat" data-key="cta">
       <h2 class="reveal">Hloubka<br>čeká.</h2>
       <p class="reveal">Abyss 300 · od 24 900 Kč</p>
       <a href="#objednat" class="btn reveal" id="order">Předobjednat</a>
@@ -155,20 +208,7 @@
 
   <footer class="footer">
     <p>KAIRO je fiktivní značka. Ukázkový web, žádné skutečné objednávky.</p>
+    <p class="credit">Fotografie hodinek: Francis Flinch, úprava Pittigrilli, <a href="https://commons.wikimedia.org/wiki/File:Steeldive_SD8205-1_Diving_watch_(edited,_without_background).jpg">Wikimedia Commons</a>, volné dílo (CC0). Upraveno: barva lunety, logo KAIRO, rozdělení na součástky.</p>
   </footer>
-
-  <script type="module" src="main.js"></script>
-  <script>
-    // Pojistka: když se 3D vůbec nespustí (chybí WebGL nebo knihovny), ukážeme obrázek hodinek
-    setTimeout(function () {
-      if (window.__kairoStarted) return;
-      var d = document.documentElement;
-      d.classList.add('no3d');
-      d.classList.remove('loading');
-      var l = document.getElementById('loader'); if (l) l.remove();
-      document.getElementById('nogl').hidden = false;
-      document.querySelectorAll('.reveal, .split').forEach(function (el) { el.classList.add('in'); });
-    }, 6000);
-  </script>
 </body>
 </html>
