@@ -36,11 +36,35 @@ const io = new IntersectionObserver((entries) => {
 }, { threshold: 0.2 });
 function startReveals() {
   const animated = !document.documentElement.matches('.noanim, .reduce');
+  story.watch(animated);
   document.querySelectorAll('.reveal, .split, .glass-card').forEach((el) => {
     if (animated && el.closest('.scene')) return; // ty řídí scény na ruce
     io.observe(el);
   });
 }
+
+/* ---------- Příběh: krátká věta dole, mění se podle části webu ---------- */
+const story = (() => {
+  const box = document.querySelector('.storyline');
+  const tEl = document.getElementById('sl-time');
+  const xEl = document.getElementById('sl-text');
+  let cur = '', timer;
+  function set(time, text) {
+    if (!text || cur === text) return;
+    cur = text;
+    box.classList.add('swap');
+    clearTimeout(timer);
+    timer = setTimeout(() => { tEl.textContent = time; xEl.textContent = text; box.classList.remove('swap'); }, 280);
+  }
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) set(e.target.dataset.time, e.target.dataset.line); });
+  }, { rootMargin: '-50% 0px -50% 0px' });
+  function watch(animated) {
+    document.querySelectorAll('section[data-line]').forEach((el) => obs.observe(el));
+    if (!animated) document.querySelectorAll('.scene[data-line]').forEach((el) => obs.observe(el));
+  }
+  return { set, watch };
+})();
 
 /* ---------- Načítací obrazovka ---------- */
 const loader = (() => {
@@ -231,9 +255,10 @@ function start() {
     bracelet: { ...base, ...focus(0.45, 0.8, S(1.5, 1.3)), ...side(-0.17), rotation: 0 },
     wrist: { ...base, scale: S(0.8, 0.78), rotation: 8 },
     explode: { ...base, scale: S(0.64, 0.62), rotationX: 54, rotation: -30, xPercent: 5.7 + S(10, 0), yPercent: 1.3 + S(20, 30) },
-    colors: { ...base, scale: S(0.82, 0.72), rotation: -4, xPercent: 5.7 + S(20, 0) },
-    specs: { ...base, scale: S(0.74, 0.66), rotation: 10, rotationY: 14, xPercent: 5.7 + S(-20, 0) },
-    cta: { ...base, scale: S(0.5, 0.46), yPercent: 1.3 + S(-22, -8), rotation: 0 },
+    colors: { ...base, scale: S(0.82, 0.72), rotation: 356, xPercent: 5.7 + S(20, 0) },
+    specs: { ...base, scale: S(0.74, 0.66), rotation: 370, rotationY: 14, xPercent: 5.7 + S(-20, 0) },
+    cta: { ...base, scale: S(0.5, 0.46), yPercent: 1.3 + S(-22, -8), rotation: 360 },
+    // (po rozkladu se hodinky otočily o 360°, proto +360 u dalších sekcí)
   };
   // Rozložení: posun vrstev do hloubky (z) a do stran
   const EXPLODED = {
@@ -276,11 +301,12 @@ function start() {
       if (key === 'explode') {
         const h = innerHeight;
         const tFull = at(sec, h * 1.0);
-        const tHold = at(sec, h * 1.9);
+        const tHold = at(sec, h * 2.9);
         tl.fromTo('#sweep', { opacity: 1 }, { opacity: 0, duration: (tFull - t) * 0.3, immediateRender: false }, t);
         Object.entries(EXPLODED).forEach(([k, v]) => tl.fromTo(P[k], { ...ASSEMBLED[k] }, { ...v, duration: tFull - t, ease: 'power3.inOut', immediateRender: false }, t));
         tl.fromTo(lab, { v: 0 }, { v: 1, immediateRender: false, duration: (tFull - t) * 0.4, onUpdate: () => { labelsOn = lab.v; } }, t + (tFull - t) * 0.6);
-        KEYS.explodeEnd = { ...KEYS.explode, rotation: -20, rotationX: 48 };
+        // rozložené hodinky se otočí dokola o 360° (jako na otočném stolku)
+        KEYS.explodeEnd = { ...KEYS.explode, rotation: -30 + 360, rotationX: 48 };
         tl.fromTo(watch, { ...KEYS.explode }, { ...KEYS.explodeEnd, duration: tHold - tFull, ease: 'none', immediateRender: false }, tFull);
         tl.fromTo(lab, { v: 1 }, { v: 0, immediateRender: false, duration: (tHold - tFull) * 0.15, onUpdate: () => { labelsOn = lab.v; } }, tHold - (tHold - tFull) * 0.1);
         prevT = tHold;
@@ -421,6 +447,7 @@ function setupScenes() {
         onUpdate: (self) => {
           const i = Math.min(N - 1, Math.floor(self.progress * N * 0.999));
           countEl.textContent = String(i + 1).padStart(2, '0');
+          if (self.isActive) story.set(geo[i].el.dataset.time, geo[i].el.dataset.line);
           geo.forEach((g, j) => {
             const on = self.isActive && j === i;
             g.el.classList.toggle('on', on);

@@ -296,7 +296,7 @@ main { z-index: 2; }
 @media (max-width: 760px) {
   .scene-shade { background: linear-gradient(to top, rgba(5,6,8,.85), rgba(5,6,8,.3) 45%, transparent 65%); }
   .scene-text { bottom: 8vh; right: 16px; }
-  .wrist-count { top: 84px; bottom: auto; }
+  .wrist-count { top: 124px; bottom: auto; }
 }
 /* Bez animací: scény pod sebou jako obyčejné fotky */
 .noanim .wrist, .reduce .wrist { height: auto; }
@@ -305,3 +305,20 @@ main { z-index: 2; }
 .noanim .plate, .reduce .plate { position: relative; width: 100%; transform: none !important; }
 .noanim .scene .eyebrow, .reduce .scene .eyebrow, .noanim .scene-sub, .reduce .scene-sub { opacity: 1; transform: none; }
 .noanim .wrist-count, .reduce .wrist-count { display: none; }
+
+/* ---------- Příběh: lehký text jako filmové titulky ---------- */
+.storyline { position: fixed; left: 50%; bottom: 2.4vh; translate: -50% 0; z-index: 45; pointer-events: none;
+  display: flex; gap: 14px; align-items: baseline; white-space: nowrap; max-width: calc(100vw - 32px);
+  font: 300 clamp(.82rem, 1.1vw, .98rem)/1.3 Inter, sans-serif; color: rgba(242,239,232,.72); letter-spacing: .02em;
+  transition: opacity .5s ease, filter .5s ease; }
+.storyline.swap { opacity: 0; filter: blur(4px); }
+.sl-time { font: 500 .72rem/1 "Space Grotesk", sans-serif; letter-spacing: .2em; color: var(--accent); }
+.sl-text { overflow: hidden; text-overflow: ellipsis; }
+.loading .storyline { opacity: 0; }
+.cine .storyline { color: rgba(242,239,232,.9); }
+@media (max-width: 760px) {
+  .storyline { bottom: auto; top: 64px; white-space: normal; text-align: center; justify-content: center; flex-wrap: wrap; gap: 4px 10px; font-size: .78rem; }
+}
+.cta-lead { max-width: 28rem; color: var(--muted); font-weight: 300; margin: 0 auto 1.2em; }
+.card p:not(.eyebrow) { font-weight: 300; }
+.explode { height: 420vh; }

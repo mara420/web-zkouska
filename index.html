@@ -15,11 +15,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/p-dial.webp">
   <link rel="preload" as="image" href="assets/p-bezel.webp">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=9">
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-  <script src="main.js?v=8" defer></script>
+  <script src="main.js?v=9" defer></script>
 </head>
 <body>
   <div class="loader" id="loader" aria-hidden="true">
@@ -30,6 +30,7 @@
   <div class="cursor" aria-hidden="true"><span class="cursor-ring"></span><span class="cursor-dot"></span></div>
   <a class="skip" href="#obsah">Přeskočit na obsah</a>
   <div class="bars" aria-hidden="true"><i></i><i></i></div>
+  <div class="storyline" aria-live="off"><span class="sl-time" id="sl-time">06:12</span><span class="sl-text" id="sl-text">Hladina je klidná. Den začíná.</span></div>
   <div class="progress" aria-hidden="true"><span id="progress"></span></div>
 
   <header class="nav">
@@ -107,10 +108,10 @@
   <div class="depth" aria-hidden="true"><span class="depth-track"><span id="depth-bar"></span></span><span id="depth-value">0 m</span></div>
 
   <main id="obsah">
-    <section class="hero" id="top" data-key="hero">
-      <p class="eyebrow reveal">KAIRO Abyss 300</p>
+    <section class="hero" id="top" data-key="hero" data-time="06:12" data-line="Hladina je klidná. Den začíná.">
+      <p class="eyebrow reveal">06:12 · Kapitola 01 · Hladina</p>
       <h1 class="reveal">Ponořte se<br>hlouběji.</h1>
-      <p class="lead reveal">Potápěčské hodinky z oceli se zelenou keramickou lunetou. Vodotěsné do 300 metrů.</p>
+      <p class="lead reveal">Jeden den s KAIRO Abyss 300. Od rána u moře až po noční ponor do 300 metrů.</p>
       <p class="scroll-hint" aria-hidden="true">Scrollujte</p>
     </section>
 
@@ -121,41 +122,41 @@
       </div>
     </div>
 
-    <section class="panel right" id="manifest" data-key="manifest">
+    <section class="panel right" id="manifest" data-key="manifest" data-time="07:30" data-line="Bez baterie. Bez nabíječky. Jen pohyb ruky.">
       <div class="card glass-card">
-        <p class="eyebrow reveal">Manifest</p>
+        <p class="eyebrow reveal">07:30 · Kapitola 02 · Ráno</p>
         <h2 class="reveal">Navrženo pod hladinou.<br>Nošeno všude.</h2>
         <p class="reveal">Abyss 300 vznikly pro potápění, ale sedí stejně dobře k obleku. Žádná baterie, žádné nabíjení. Jen ocel, safír a strojek, který se natahuje pohybem ruky.</p>
       </div>
     </section>
 
-    <section class="panel right detail" data-key="bezel">
+    <section class="panel right detail" data-key="bezel" data-time="08:05" data-line="Otočit lunetou. Odpočet začíná.">
       <div class="card glass-card">
-        <p class="eyebrow reveal">Detail · Luneta</p>
+        <p class="eyebrow reveal">08:05 · Kapitola 02 · Luneta</p>
         <h2 class="reveal">Otočná luneta,<br>120 cvaknutí.</h2>
         <p class="reveal">Keramická vložka, která nevybledne ani po letech na slunci. Otáčí se jen jedním směrem, takže čas ponoru nikdy neprodloužíte omylem.</p>
       </div>
     </section>
 
-    <section class="panel left detail" data-key="dial">
+    <section class="panel left detail" data-key="dial" data-time="08:40" data-line="S každým metrem světla ubývá. Indexy svítí dál.">
       <div class="card glass-card">
-        <p class="eyebrow reveal">Detail · Ciferník</p>
+        <p class="eyebrow reveal">08:40 · Kapitola 02 · Ciferník</p>
         <h2 class="reveal">Čitelný i ve tmě<br>pod hladinou.</h2>
         <p class="reveal">Velké indexy a ručky se svítící hmotou. Datum pod lupou přečtete i bez brýlí.</p>
       </div>
     </section>
 
-    <section class="panel left detail" data-key="crown">
+    <section class="panel left detail" data-key="crown" data-time="09:10" data-line="Korunka zašroubovaná. Voda zůstane venku.">
       <div class="card glass-card">
-        <p class="eyebrow reveal">Detail · Korunka</p>
+        <p class="eyebrow reveal">09:10 · Kapitola 02 · Korunka</p>
         <h2 class="reveal">Trojité těsnění.<br>Chráněná korunka.</h2>
         <p class="reveal">Šroubovací korunka schovaná mezi výstupky pouzdra. Voda nemá kudy projít.</p>
       </div>
     </section>
 
-    <section class="panel right detail" data-key="bracelet">
+    <section class="panel right detail" data-key="bracelet" data-time="09:30" data-line="Spona cvakne. Můžeme vyrazit.">
       <div class="card glass-card">
-        <p class="eyebrow reveal">Detail · Náramek</p>
+        <p class="eyebrow reveal">09:30 · Kapitola 02 · Náramek</p>
         <h2 class="reveal">Ocel, která<br>sedí jako kůže.</h2>
         <p class="reveal">Článkový náramek z oceli 904L s bezpečnostní sponou. Drží pevně, ale nikdy neškrtí.</p>
       </div>
@@ -163,71 +164,71 @@
 
     <section class="wrist" id="na-ruce" data-key="wrist">
       <div class="wrist-sticky">
-        <div class="scene" data-x="46" data-y="52" data-r="14.6" data-ratio="0.6642">
+        <div class="scene" data-time="11:00" data-line="Poledne u moře. Sůl na skle, slunce na lunetě." data-x="46" data-y="52" data-r="14.6" data-ratio="0.6642">
           <div class="plate" style="aspect-ratio:0.6642">
             <img class="ph" src="https://images.pexels.com/photos/30163072/pexels-photo-30163072.jpeg?auto=compress&cs=tinysrgb&w=1600" srcset="https://images.pexels.com/photos/30163072/pexels-photo-30163072.jpeg?auto=compress&cs=tinysrgb&w=1000 1000w, https://images.pexels.com/photos/30163072/pexels-photo-30163072.jpeg?auto=compress&cs=tinysrgb&w=1600 1600w, https://images.pexels.com/photos/30163072/pexels-photo-30163072.jpeg?auto=compress&cs=tinysrgb&w=2400 2400w" sizes="100vw" alt="Člověk s hodinkami KAIRO Abyss 300 na zápěstí" loading="eager" decoding="async">
             <img class="kh" src="assets/kairo-head.webp" alt="" style="left:46%;top:52%;width:36.32%;--rot:8deg;--sy:1;--b:1.06">
           </div>
           <div class="scene-shade"></div>
           <div class="scene-text">
-            <p class="eyebrow">01 · Ráno u moře</p>
+            <p class="eyebrow">11:00 · Kapitola 03 · Na útesu</p>
             <h2 class="reveal">Na útesu.</h2>
             <p class="scene-sub">Vítr, sůl a slunce. Ocel to vydrží, safír taky.</p>
           </div>
         </div>
-        <div class="scene" data-x="47.6" data-y="47" data-r="18.4" data-ratio="0.6642">
-          <div class="plate" style="aspect-ratio:0.6642">
-            <img class="ph" src="https://images.pexels.com/photos/30508189/pexels-photo-30508189.jpeg?auto=compress&cs=tinysrgb&w=1600" srcset="https://images.pexels.com/photos/30508189/pexels-photo-30508189.jpeg?auto=compress&cs=tinysrgb&w=1000 1000w, https://images.pexels.com/photos/30508189/pexels-photo-30508189.jpeg?auto=compress&cs=tinysrgb&w=1600 1600w, https://images.pexels.com/photos/30508189/pexels-photo-30508189.jpeg?auto=compress&cs=tinysrgb&w=2400 2400w" sizes="100vw" alt="Člověk s hodinkami KAIRO Abyss 300 na zápěstí" loading="lazy" decoding="async">
-            <img class="kh" src="assets/kairo-head.webp" alt="" style="left:47.6%;top:47%;width:45.77%;--rot:32deg;--sy:1;--b:0.9">
-          </div>
-          <div class="scene-shade"></div>
-          <div class="scene-text">
-            <p class="eyebrow">02 · Za soumraku</p>
-            <h2 class="reveal">Když světlo<br>slábne.</h2>
-            <p class="scene-sub">Svítící indexy přebírají práci. Čas čtete i v šeru.</p>
-          </div>
-        </div>
-        <div class="scene" data-x="57.8" data-y="64" data-r="22.6" data-ratio="0.6667">
-          <div class="plate" style="aspect-ratio:0.6667">
-            <img class="ph" src="https://images.pexels.com/photos/35164843/pexels-photo-35164843.jpeg?auto=compress&cs=tinysrgb&w=1600" srcset="https://images.pexels.com/photos/35164843/pexels-photo-35164843.jpeg?auto=compress&cs=tinysrgb&w=1000 1000w, https://images.pexels.com/photos/35164843/pexels-photo-35164843.jpeg?auto=compress&cs=tinysrgb&w=1600 1600w, https://images.pexels.com/photos/35164843/pexels-photo-35164843.jpeg?auto=compress&cs=tinysrgb&w=2400 2400w" sizes="100vw" alt="Člověk s hodinkami KAIRO Abyss 300 na zápěstí" loading="lazy" decoding="async">
-            <img class="kh" src="assets/kairo-head.webp" alt="" style="left:57.8%;top:64%;width:56.22%;--rot:164deg;--sy:1;--b:1.08">
-          </div>
-          <div class="scene-shade"></div>
-          <div class="scene-text">
-            <p class="eyebrow">03 · Neděle</p>
-            <h2 class="reveal">Bez budíku.</h2>
-            <p class="scene-sub">Jen tiché tikání a zelená luneta na zápěstí.</p>
-          </div>
-        </div>
-        <div class="scene" data-x="46.8" data-y="51" data-r="19.8" data-ratio="0.6642">
+        <div class="scene" data-time="14:20" data-line="Odpoledne na cestě. Strojek se natahuje každým krokem." data-x="46.8" data-y="51" data-r="19.8" data-ratio="0.6642">
           <div class="plate" style="aspect-ratio:0.6642">
             <img class="ph" src="https://images.pexels.com/photos/30163069/pexels-photo-30163069.jpeg?auto=compress&cs=tinysrgb&w=1600" srcset="https://images.pexels.com/photos/30163069/pexels-photo-30163069.jpeg?auto=compress&cs=tinysrgb&w=1000 1000w, https://images.pexels.com/photos/30163069/pexels-photo-30163069.jpeg?auto=compress&cs=tinysrgb&w=1600 1600w, https://images.pexels.com/photos/30163069/pexels-photo-30163069.jpeg?auto=compress&cs=tinysrgb&w=2400 2400w" sizes="100vw" alt="Člověk s hodinkami KAIRO Abyss 300 na zápěstí" loading="lazy" decoding="async">
             <img class="kh" src="assets/kairo-head.webp" alt="" style="left:46.8%;top:51%;width:49.25%;--rot:4deg;--sy:0.68;--b:1.05">
           </div>
           <div class="scene-shade"></div>
           <div class="scene-text">
-            <p class="eyebrow">04 · Na cestě</p>
+            <p class="eyebrow">14:20 · Kapitola 03 · Na cestě</p>
             <h2 class="reveal">Kam vítr<br>fouká.</h2>
             <p class="scene-sub">Automatický strojek se natahuje každým pohybem ruky.</p>
+          </div>
+        </div>
+        <div class="scene" data-time="17:45" data-line="Chvíle klidu. Jen tiché tikání." data-x="57.8" data-y="64" data-r="22.6" data-ratio="0.6667">
+          <div class="plate" style="aspect-ratio:0.6667">
+            <img class="ph" src="https://images.pexels.com/photos/35164843/pexels-photo-35164843.jpeg?auto=compress&cs=tinysrgb&w=1600" srcset="https://images.pexels.com/photos/35164843/pexels-photo-35164843.jpeg?auto=compress&cs=tinysrgb&w=1000 1000w, https://images.pexels.com/photos/35164843/pexels-photo-35164843.jpeg?auto=compress&cs=tinysrgb&w=1600 1600w, https://images.pexels.com/photos/35164843/pexels-photo-35164843.jpeg?auto=compress&cs=tinysrgb&w=2400 2400w" sizes="100vw" alt="Člověk s hodinkami KAIRO Abyss 300 na zápěstí" loading="lazy" decoding="async">
+            <img class="kh" src="assets/kairo-head.webp" alt="" style="left:57.8%;top:64%;width:56.22%;--rot:164deg;--sy:1;--b:1.08">
+          </div>
+          <div class="scene-shade"></div>
+          <div class="scene-text">
+            <p class="eyebrow">17:45 · Kapitola 03 · Doma</p>
+            <h2 class="reveal">Konečně<br>doma.</h2>
+            <p class="scene-sub">Jen tiché tikání a zelená luneta na zápěstí.</p>
+          </div>
+        </div>
+        <div class="scene" data-time="20:10" data-line="Světlo slábne. Indexy se rozsvítí." data-x="47.6" data-y="47" data-r="18.4" data-ratio="0.6642">
+          <div class="plate" style="aspect-ratio:0.6642">
+            <img class="ph" src="https://images.pexels.com/photos/30508189/pexels-photo-30508189.jpeg?auto=compress&cs=tinysrgb&w=1600" srcset="https://images.pexels.com/photos/30508189/pexels-photo-30508189.jpeg?auto=compress&cs=tinysrgb&w=1000 1000w, https://images.pexels.com/photos/30508189/pexels-photo-30508189.jpeg?auto=compress&cs=tinysrgb&w=1600 1600w, https://images.pexels.com/photos/30508189/pexels-photo-30508189.jpeg?auto=compress&cs=tinysrgb&w=2400 2400w" sizes="100vw" alt="Člověk s hodinkami KAIRO Abyss 300 na zápěstí" loading="lazy" decoding="async">
+            <img class="kh" src="assets/kairo-head.webp" alt="" style="left:47.6%;top:47%;width:45.77%;--rot:32deg;--sy:1;--b:0.9">
+          </div>
+          <div class="scene-shade"></div>
+          <div class="scene-text">
+            <p class="eyebrow">20:10 · Kapitola 03 · Za soumraku</p>
+            <h2 class="reveal">Když světlo<br>slábne.</h2>
+            <p class="scene-sub">Svítící indexy přebírají práci. Čas čtete i v šeru.</p>
           </div>
         </div>
         <div class="wrist-count" aria-hidden="true"><span id="wrist-count">01</span> / 04</div>
       </div>
     </section>
 
-    <section class="explode" id="uvnitr" data-key="explode">
+    <section class="explode" id="uvnitr" data-key="explode" data-time="21:00" data-line="Večer se díváme dovnitř. Každá součástka má svůj rytmus.">
       <div class="explode-sticky">
         <div class="card glass-card">
-          <p class="eyebrow reveal">Uvnitř</p>
+          <p class="eyebrow reveal">21:00 · Kapitola 04 · Uvnitř</p>
           <h2 class="reveal">212 součástek.<br>Každá na svém místě.</h2>
-          <p class="reveal">Sklo, luneta, ciferník, strojek i pouzdro. Pokračujte ve scrollování a hodinky se rozloží.</p>
+          <p class="reveal">Sklo, luneta, ciferník, strojek i pouzdro. Scrollujte a hodinky se rozloží a otočí kolem dokola.</p>
         </div>
       </div>
     </section>
 
-    <section class="panel left" id="barvy" data-key="colors">
+    <section class="panel left" id="barvy" data-key="colors" data-time="22:15" data-line="Každá hloubka má svou barvu.">
       <div class="card glass-card">
-        <p class="eyebrow reveal">Barvy</p>
+        <p class="eyebrow reveal">22:15 · Kapitola 05 · Barvy</p>
         <h2 class="reveal">Čtyři lunety.<br>Jeden charakter.</h2>
         <p class="reveal">Vyzkoušejte si je přímo na hodinkách.</p>
         <div class="swatches reveal" role="group" aria-label="Barva lunety">
@@ -239,9 +240,9 @@
       </div>
     </section>
 
-    <section class="panel right" id="parametry" data-key="specs">
+    <section class="panel right" id="parametry" data-key="specs" data-time="23:00" data-line="Čísla, na která se dá spolehnout i ve tmě.">
       <div class="card glass-card">
-        <p class="eyebrow reveal">Parametry</p>
+        <p class="eyebrow reveal">23:00 · Kapitola 06 · Parametry</p>
         <h2 class="reveal">Čísla, která<br>nelžou.</h2>
         <dl class="specs reveal">
           <div><dt>Průměr</dt><dd>41 mm</dd></div>
@@ -254,8 +255,10 @@
       </div>
     </section>
 
-    <section class="cta" id="objednat" data-key="cta">
+    <section class="cta" id="objednat" data-key="cta" data-time="23:59" data-line="Den končí. Hloubka čeká.">
+      <p class="eyebrow reveal">23:59 · Kapitola 07 · Ponor</p>
       <h2 class="reveal">Hloubka<br>čeká.</h2>
+      <p class="cta-lead reveal">Den skončil, hodinky ne. Natáhnou se znovu zítra ráno, prvním pohybem ruky.</p>
       <p class="reveal">Abyss 300 · od 24 900 Kč</p>
       <a href="#objednat" class="btn reveal" id="order">Předobjednat</a>
       <p class="note" id="order-note" role="status"></p>
