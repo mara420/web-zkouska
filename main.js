@@ -31,16 +31,19 @@ document.querySelectorAll('h1.reveal, h2.reveal').forEach((h) => {
 });
 
 /* ---------- Odhalování textů při scrollu (funguje i bez 3D) ---------- */
+// Pozorujeme celé sekce (ne samotné prvky): maska na kartě by jinak sledování zablokovala
 const io = new IntersectionObserver((entries) => {
-  entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-}, { threshold: 0.2 });
+  entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.querySelectorAll('.reveal, .split, .glass-card').forEach((el) => { if (!el.closest('.scene') || e.target.classList.contains('scene')) el.classList.add('in'); });
+    io.unobserve(e.target);
+  });
+}, { rootMargin: '0px 0px -22% 0px' });
 function startReveals() {
   const animated = !document.documentElement.matches('.noanim, .reduce');
   story.watch(animated);
-  document.querySelectorAll('.reveal, .split, .glass-card').forEach((el) => {
-    if (animated && el.closest('.scene')) return; // ty řídí scény na ruce
-    io.observe(el);
-  });
+  document.querySelectorAll('main > section').forEach((el) => { if (!el.classList.contains('wrist')) io.observe(el); });
+  if (!animated) document.querySelectorAll('.scene').forEach((el) => io.observe(el));
 }
 
 /* ---------- Příběh: krátká věta dole, mění se podle části webu ---------- */
