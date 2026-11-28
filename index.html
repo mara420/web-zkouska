@@ -15,11 +15,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/p-dial.webp">
   <link rel="preload" as="image" href="assets/p-bezel.webp">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-  <script src="main.js?v=7" defer></script>
+  <script src="main.js?v=8" defer></script>
 </head>
 <body>
   <div class="loader" id="loader" aria-hidden="true">
@@ -29,6 +29,7 @@
   </div>
   <div class="cursor" aria-hidden="true"><span class="cursor-ring"></span><span class="cursor-dot"></span></div>
   <a class="skip" href="#obsah">Přeskočit na obsah</a>
+  <div class="bars" aria-hidden="true"><i></i><i></i></div>
   <div class="progress" aria-hidden="true"><span id="progress"></span></div>
 
   <header class="nav">
@@ -45,11 +46,6 @@
 
   <!-- Pozadí: světlo, bublinky a velký nápis, který se posouvá -->
   <div class="backdrop" aria-hidden="true">
-    <div class="hero-media" id="hero-media">
-      <video class="hero-video" id="hero-video" muted loop playsinline preload="auto" poster="https://images.pexels.com/photos/6328859/pexels-photo-6328859.jpeg?auto=compress&cs=tinysrgb&w=1600">
-        <source src="https://videos.pexels.com/video-files/6328383/6328383-hd_1366_720_25fps.mp4" type="video/mp4">
-      </video>
-    </div>
     <div class="glow"></div>
     <div class="bigword"><span>ABYSS 300 ✦ ABYSS 300 ✦ ABYSS 300 ✦&nbsp;</span></div>
     <div class="bubbles" id="bubbles"></div>
@@ -167,32 +163,55 @@
 
     <section class="wrist" id="na-ruce" data-key="wrist">
       <div class="wrist-sticky">
-        <div class="wrist-head">
-          <p class="eyebrow reveal">Na ruce</p>
-          <h2 class="reveal">Hodinky patří<br>na zápěstí.</h2>
+        <div class="scene" data-x="46" data-y="52" data-r="14.6" data-ratio="0.6642">
+          <div class="plate" style="aspect-ratio:0.6642">
+            <img class="ph" src="https://images.pexels.com/photos/30163072/pexels-photo-30163072.jpeg?auto=compress&cs=tinysrgb&w=1600" srcset="https://images.pexels.com/photos/30163072/pexels-photo-30163072.jpeg?auto=compress&cs=tinysrgb&w=1000 1000w, https://images.pexels.com/photos/30163072/pexels-photo-30163072.jpeg?auto=compress&cs=tinysrgb&w=1600 1600w, https://images.pexels.com/photos/30163072/pexels-photo-30163072.jpeg?auto=compress&cs=tinysrgb&w=2400 2400w" sizes="100vw" alt="Člověk s hodinkami KAIRO Abyss 300 na zápěstí" loading="eager" decoding="async">
+            <img class="kh" src="assets/kairo-head.webp" alt="" style="left:46%;top:52%;width:36.32%;--rot:8deg;--sy:1;--b:1.06">
+          </div>
+          <div class="scene-shade"></div>
+          <div class="scene-text">
+            <p class="eyebrow">01 · Ráno u moře</p>
+            <h2 class="reveal">Na útesu.</h2>
+            <p class="scene-sub">Vítr, sůl a slunce. Ocel to vydrží, safír taky.</p>
+          </div>
         </div>
-        <div class="wrist-track" id="wrist-track">
-          <figure class="shot" style="--i:0">
-            <div class="shot-frame"><img src="https://images.pexels.com/photos/6328859/pexels-photo-6328859.jpeg?auto=compress&cs=tinysrgb&w=1400" srcset="https://images.pexels.com/photos/6328859/pexels-photo-6328859.jpeg?auto=compress&cs=tinysrgb&w=800 800w, https://images.pexels.com/photos/6328859/pexels-photo-6328859.jpeg?auto=compress&cs=tinysrgb&w=1400 1400w" sizes="(max-width: 760px) 82vw, 46vw" alt="Zapnout, utáhnout, jít." loading="lazy" decoding="async"></div>
-            <figcaption><b>Ráno</b> Zapnout, utáhnout, jít.</figcaption>
-          </figure>
-          <figure class="shot" style="--i:1">
-            <div class="shot-frame"><img src="https://images.pexels.com/photos/1697570/pexels-photo-1697570.jpeg?auto=compress&cs=tinysrgb&w=1400" srcset="https://images.pexels.com/photos/1697570/pexels-photo-1697570.jpeg?auto=compress&cs=tinysrgb&w=800 800w, https://images.pexels.com/photos/1697570/pexels-photo-1697570.jpeg?auto=compress&cs=tinysrgb&w=1400 1400w" sizes="(max-width: 760px) 82vw, 46vw" alt="Klidný ciferník k obleku." loading="lazy" decoding="async"></div>
-            <figcaption><b>V práci</b> Klidný ciferník k obleku.</figcaption>
-          </figure>
-          <figure class="shot" style="--i:3">
-            <div class="shot-frame"><img src="https://images.pexels.com/photos/9649365/pexels-photo-9649365.jpeg?auto=compress&cs=tinysrgb&w=1400" srcset="https://images.pexels.com/photos/9649365/pexels-photo-9649365.jpeg?auto=compress&cs=tinysrgb&w=800 800w, https://images.pexels.com/photos/9649365/pexels-photo-9649365.jpeg?auto=compress&cs=tinysrgb&w=1400 1400w" sizes="(max-width: 760px) 82vw, 46vw" alt="Sedí k tetování i ke košili." loading="lazy" decoding="async"></div>
-            <figcaption><b>Po svém</b> Sedí k tetování i ke košili.</figcaption>
-          </figure>
-          <figure class="shot" style="--i:4">
-            <div class="shot-frame"><img src="https://images.pexels.com/photos/30372909/pexels-photo-30372909.jpeg?auto=compress&cs=tinysrgb&w=1400" srcset="https://images.pexels.com/photos/30372909/pexels-photo-30372909.jpeg?auto=compress&cs=tinysrgb&w=800 800w, https://images.pexels.com/photos/30372909/pexels-photo-30372909.jpeg?auto=compress&cs=tinysrgb&w=1400 1400w" sizes="(max-width: 760px) 82vw, 46vw" alt="Čas, když nikam nespěcháte." loading="lazy" decoding="async"></div>
-            <figcaption><b>Na cestě</b> Čas, když nikam nespěcháte.</figcaption>
-          </figure>
-          <figure class="shot" style="--i:5">
-            <div class="shot-frame"><img src="https://images.pexels.com/photos/13574548/pexels-photo-13574548.jpeg?auto=compress&cs=tinysrgb&w=1400" srcset="https://images.pexels.com/photos/13574548/pexels-photo-13574548.jpeg?auto=compress&cs=tinysrgb&w=800 800w, https://images.pexels.com/photos/13574548/pexels-photo-13574548.jpeg?auto=compress&cs=tinysrgb&w=1400 1400w" sizes="(max-width: 760px) 82vw, 46vw" alt="Poslední světlo dne na lunetě." loading="lazy" decoding="async"></div>
-            <figcaption><b>Večer</b> Poslední světlo dne na lunetě.</figcaption>
-          </figure>
+        <div class="scene" data-x="47.6" data-y="47" data-r="18.4" data-ratio="0.6642">
+          <div class="plate" style="aspect-ratio:0.6642">
+            <img class="ph" src="https://images.pexels.com/photos/30508189/pexels-photo-30508189.jpeg?auto=compress&cs=tinysrgb&w=1600" srcset="https://images.pexels.com/photos/30508189/pexels-photo-30508189.jpeg?auto=compress&cs=tinysrgb&w=1000 1000w, https://images.pexels.com/photos/30508189/pexels-photo-30508189.jpeg?auto=compress&cs=tinysrgb&w=1600 1600w, https://images.pexels.com/photos/30508189/pexels-photo-30508189.jpeg?auto=compress&cs=tinysrgb&w=2400 2400w" sizes="100vw" alt="Člověk s hodinkami KAIRO Abyss 300 na zápěstí" loading="lazy" decoding="async">
+            <img class="kh" src="assets/kairo-head.webp" alt="" style="left:47.6%;top:47%;width:45.77%;--rot:32deg;--sy:1;--b:0.9">
+          </div>
+          <div class="scene-shade"></div>
+          <div class="scene-text">
+            <p class="eyebrow">02 · Za soumraku</p>
+            <h2 class="reveal">Když světlo<br>slábne.</h2>
+            <p class="scene-sub">Svítící indexy přebírají práci. Čas čtete i v šeru.</p>
+          </div>
         </div>
+        <div class="scene" data-x="57.8" data-y="64" data-r="22.6" data-ratio="0.6667">
+          <div class="plate" style="aspect-ratio:0.6667">
+            <img class="ph" src="https://images.pexels.com/photos/35164843/pexels-photo-35164843.jpeg?auto=compress&cs=tinysrgb&w=1600" srcset="https://images.pexels.com/photos/35164843/pexels-photo-35164843.jpeg?auto=compress&cs=tinysrgb&w=1000 1000w, https://images.pexels.com/photos/35164843/pexels-photo-35164843.jpeg?auto=compress&cs=tinysrgb&w=1600 1600w, https://images.pexels.com/photos/35164843/pexels-photo-35164843.jpeg?auto=compress&cs=tinysrgb&w=2400 2400w" sizes="100vw" alt="Člověk s hodinkami KAIRO Abyss 300 na zápěstí" loading="lazy" decoding="async">
+            <img class="kh" src="assets/kairo-head.webp" alt="" style="left:57.8%;top:64%;width:56.22%;--rot:164deg;--sy:1;--b:1.08">
+          </div>
+          <div class="scene-shade"></div>
+          <div class="scene-text">
+            <p class="eyebrow">03 · Neděle</p>
+            <h2 class="reveal">Bez budíku.</h2>
+            <p class="scene-sub">Jen tiché tikání a zelená luneta na zápěstí.</p>
+          </div>
+        </div>
+        <div class="scene" data-x="46.8" data-y="51" data-r="19.8" data-ratio="0.6642">
+          <div class="plate" style="aspect-ratio:0.6642">
+            <img class="ph" src="https://images.pexels.com/photos/30163069/pexels-photo-30163069.jpeg?auto=compress&cs=tinysrgb&w=1600" srcset="https://images.pexels.com/photos/30163069/pexels-photo-30163069.jpeg?auto=compress&cs=tinysrgb&w=1000 1000w, https://images.pexels.com/photos/30163069/pexels-photo-30163069.jpeg?auto=compress&cs=tinysrgb&w=1600 1600w, https://images.pexels.com/photos/30163069/pexels-photo-30163069.jpeg?auto=compress&cs=tinysrgb&w=2400 2400w" sizes="100vw" alt="Člověk s hodinkami KAIRO Abyss 300 na zápěstí" loading="lazy" decoding="async">
+            <img class="kh" src="assets/kairo-head.webp" alt="" style="left:46.8%;top:51%;width:49.25%;--rot:4deg;--sy:0.68;--b:1.05">
+          </div>
+          <div class="scene-shade"></div>
+          <div class="scene-text">
+            <p class="eyebrow">04 · Na cestě</p>
+            <h2 class="reveal">Kam vítr<br>fouká.</h2>
+            <p class="scene-sub">Automatický strojek se natahuje každým pohybem ruky.</p>
+          </div>
+        </div>
+        <div class="wrist-count" aria-hidden="true"><span id="wrist-count">01</span> / 04</div>
       </div>
     </section>
 
@@ -246,7 +265,7 @@
   <footer class="footer">
     <p>KAIRO je fiktivní značka. Ukázkový web, žádné skutečné objednávky.</p>
     <p class="credit">Fotografie hodinek: Francis Flinch, úprava Pittigrilli, <a href="https://commons.wikimedia.org/wiki/File:Steeldive_SD8205-1_Diving_watch_(edited,_without_background).jpg">Wikimedia Commons</a>, volné dílo (CC0). Upraveno: barva lunety, logo KAIRO, rozdělení na součástky.</p>
-    <p class="credit">Fotky a video lidí s hodinkami: <a href="https://www.pexels.com/">Pexels</a> (volná licence Pexels). Autoři fotek: Kaboompics, Pragyan Bezbaruah, chickenbunny, Ninety Seven Years, Yassir Abbas.</p>
+    <p class="credit">Fotky lidí: Ninety Seven Years a OMAR _AL1, <a href="https://www.pexels.com/">Pexels</a> (volná licence Pexels). Hodinky na fotkách jsme vyměnili za KAIRO Abyss 300.</p>
   </footer>
 </body>
 </html>
