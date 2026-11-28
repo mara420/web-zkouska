@@ -251,3 +251,35 @@ main { z-index: 2; }
 }
 .labels { z-index: 3; }
 .intro { transform-style: preserve-3d; }
+
+/* ---------- Video v úvodu ---------- */
+.hero-media { position: absolute; inset: 0; will-change: opacity, transform; }
+.hero-video { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(.75) brightness(.55) contrast(1.05); transform: scale(1.08); }
+.hero-media::after { content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 60% 50%, rgba(7,8,11,.25), rgba(7,8,11,.85) 75%), linear-gradient(to bottom, rgba(7,8,11,.2), var(--bg) 98%); }
+.hero h1, .hero .lead { text-shadow: 0 2px 30px rgba(0,0,0,.6); }
+
+/* ---------- Na ruce: lidé s hodinkami ---------- */
+.wrist { position: relative; z-index: 3; height: 420vh; background: var(--bg); }
+.wrist::before { content: ""; position: absolute; left: 0; right: 0; top: -30vh; height: 30vh; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
+.wrist-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
+.wrist-head { padding: 0 max(16px, 6vw); margin-bottom: 3vh; }
+.wrist-head h2 { margin-bottom: 0; }
+.wrist-track { display: flex; gap: 3vw; padding: 0 max(16px, 6vw); width: max-content; will-change: transform; }
+.shot { margin: 0; width: 46vw; flex: none; }
+.shot:nth-child(even) { margin-top: 8vh; }
+.shot-frame { position: relative; height: 58vh; overflow: hidden; border-radius: 18px; background: #111; clip-path: inset(0 round 18px); }
+.shot-frame img { position: absolute; inset: -6% -14%; width: 128%; height: 112%; object-fit: cover; will-change: transform; }
+.shot figcaption { margin-top: 12px; color: var(--muted); font-size: .95rem; }
+.shot figcaption b { color: var(--fg); font-family: "Space Grotesk", sans-serif; font-weight: 500; margin-right: 6px; }
+@media (max-width: 760px) {
+  .shot { width: 78vw; }
+  .shot-frame { height: 52vh; }
+  .shot:nth-child(even) { margin-top: 4vh; }
+}
+/* Bez animací: fotky pod sebou */
+.noanim .wrist, .reduce .wrist { height: auto; }
+.noanim .wrist-sticky, .reduce .wrist-sticky { position: static; height: auto; padding: 12vh 0; }
+.noanim .wrist-track, .reduce .wrist-track { width: auto; flex-wrap: wrap; }
+.noanim .shot, .reduce .shot { width: min(100%, 36rem); margin-top: 0; }
+.noanim .shot-frame img, .reduce .shot-frame img { inset: 0; width: 100%; height: 100%; }
