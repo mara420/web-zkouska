@@ -351,21 +351,26 @@ function start() {
   const base = { x: 0, xPercent: 5.7, yPercent: 1.3, rotation: 0, rotationX: 0, rotationY: 0, opacity: 1 };
   // posun detailu na stranu, aby ho nepřekrývala karta s textem
   const side = (f) => ({ x: S(f * innerWidth, 0) });
+  // rotationY roste dál: každý předěl kapitoly ukáže záda (+180°), další sekce zase čelo (+360°)
+  const chap = (rotY, dx) => ({ ...base, scale: S(0.56, 0.5), rotationX: 14, rotation: -10, rotationY: rotY, xPercent: 5.7 + S(dx, 0), yPercent: 1.3 + S(0, -6) });
   const KEYS = {
     hero: { ...base, scale: S(0.92, 0.9), rotation: -8, xPercent: 5.7 + S(22, 0) },
     manifest: { ...base, scale: S(0.78, 0.7), rotation: 6, rotationY: -16, xPercent: 5.7 + S(-22, 0) },
+    ch1: chap(180, 30),
     // u detailů už hodinky skoro nezvětšujeme (zůstanou ostré), přiblížení dělá lupa
-    bezel: { ...base, ...focus(0.24, 0.36, S(1.12, 1.05)), ...side(-0.17), rotation: 3 },
-    dial: { ...base, ...focus(0.48, 0.52, S(1.12, 1.05)), ...side(0.17), rotation: 0 },
-    crown: { ...base, ...focus(0.84, 0.49, S(1.12, 1.05)), ...side(0.16), rotation: -4 },
-    bracelet: { ...base, ...focus(0.45, 0.8, S(1.12, 1.05)), ...side(-0.17), rotation: 0 },
+    bezel: { ...base, ...focus(0.24, 0.36, S(1.12, 1.05)), ...side(-0.17), rotation: 3, rotationY: 360 },
+    dial: { ...base, ...focus(0.48, 0.52, S(1.12, 1.05)), ...side(0.17), rotation: 0, rotationY: 360 },
+    crown: { ...base, ...focus(0.84, 0.49, S(1.12, 1.05)), ...side(0.16), rotation: -4, rotationY: 360 },
+    bracelet: { ...base, ...focus(0.45, 0.8, S(1.12, 1.05)), ...side(-0.17), rotation: 0, rotationY: 360 },
+    ch2: chap(540, 30),
     // před přistáním na ruce se hodinky přetočí kolem osy (flip)
-    wrist: { ...base, scale: S(0.8, 0.78), rotation: 8, rotationY: 360 },
-    explode: { ...base, scale: S(0.64, 0.62), rotationX: 54, rotation: -30, rotationY: 360, xPercent: 5.7 + S(10, 0), yPercent: 1.3 + S(20, 30) },
-    colors: { ...base, scale: S(0.82, 0.72), rotation: -4, rotationY: 720, xPercent: 5.7 + S(20, 0) },
-    specs: { ...base, scale: S(0.74, 0.66), rotation: 10, rotationY: 734, xPercent: 5.7 + S(-20, 0) },
-    cta: { ...base, scale: S(0.5, 0.46), yPercent: 1.3 + S(-22, -8), rotation: 0, rotationY: 720 },
-    // (po rozkladu se hodinky otočily o 360° kolem svislé osy, proto rotationY +360 u dalších sekcí)
+    wrist: { ...base, scale: S(0.8, 0.78), rotation: 8, rotationY: 720 },
+    ch3: { ...chap(900, 30), rotationX: 0, rotation: 0, scale: S(0.7, 0.6) },
+    explode: { ...base, scale: S(0.64, 0.62), rotationX: 54, rotation: -30, rotationY: 1080, xPercent: 5.7 + S(10, 0), yPercent: 1.3 + S(20, 30) },
+    ch4: chap(1620, 30),
+    colors: { ...base, scale: S(0.82, 0.72), rotation: -4, rotationY: 1800, xPercent: 5.7 + S(20, 0) },
+    specs: { ...base, scale: S(0.74, 0.66), rotation: 10, rotationY: 1814, xPercent: 5.7 + S(-20, 0) },
+    cta: { ...base, scale: S(0.5, 0.46), yPercent: 1.3 + S(-22, -8), rotation: 0, rotationY: 1800 },
   };
   // Rozložení: posun vrstev do hloubky (z) a do stran
   const EXPLODED = {
@@ -400,9 +405,9 @@ function start() {
     sections.forEach((sec) => {
       const key = sec.dataset.key;
       if (key === 'hero') return;
-      const t = at(sec);
+      const t = at(sec, key.startsWith('ch') ? innerHeight * 0.5 : 0);
       // u každé sekce hodinky chvíli stojí (hold), přesun probíhá jen mezi sekcemi
-      const hold = key === 'explode' ? 0 : (innerHeight * (key === 'wrist' ? 0.45 : 0.22)) / maxScroll();
+      const hold = key === 'explode' ? 0 : (innerHeight * (key === 'wrist' ? 0.45 : key.startsWith('ch') ? 0.35 : 0.22)) / maxScroll();
       const tStart = Math.max(prevT, t - hold);
       const d = Math.max(0.001, tStart - prevT);
       tl.fromTo(watch, { ...KEYS[prevKey] }, { ...KEYS[key], duration: d, ease: key === 'wrist' ? 'power3.inOut' : 'power2.inOut', immediateRender: false }, prevT);
@@ -419,8 +424,8 @@ function start() {
         tl.fromTo(lab, { v: 0 }, { v: 1, immediateRender: false, duration: (tFull - t) * 0.4, onUpdate: () => { labelsOn = lab.v; } }, t + (tFull - t) * 0.6);
         // rozložené hodinky se postaví a otočí o 360° kolem své svislé osy (uvidíte i záda)
         const tSpin = at(sec, h * 1.35);
-        KEYS.explodeUp = { ...KEYS.explode, rotationX: 8, rotation: 0, rotationY: 360, yPercent: 1.3 + S(4, 14), xPercent: 5.7 + S(14, 0) };
-        KEYS.explodeEnd = { ...KEYS.explodeUp, rotationY: 720 };
+        KEYS.explodeUp = { ...KEYS.explode, rotationX: 8, rotation: 0, rotationY: 1080, yPercent: 1.3 + S(4, 14), xPercent: 5.7 + S(14, 0) };
+        KEYS.explodeEnd = { ...KEYS.explodeUp, rotationY: 1440 };
         tl.fromTo(lab, { v: 1 }, { v: 0, immediateRender: false, duration: (tSpin - tFull) * 0.5, onUpdate: () => { labelsOn = lab.v; } }, tFull);
         tl.fromTo(watch, { ...KEYS.explode }, { ...KEYS.explodeUp, duration: tSpin - tFull, ease: 'power2.inOut', immediateRender: false }, tFull);
         tl.fromTo(watch, { ...KEYS.explodeUp }, { ...KEYS.explodeEnd, duration: tHold - tSpin, ease: 'sine.inOut', immediateRender: false }, tSpin);
@@ -467,6 +472,20 @@ function start() {
     else tlc.set(card, { autoAlpha: 1 }, 0);
     tlc.set({}, {}, outStart);
     if (key !== 'cta') tlc.to(card, { autoAlpha: 0, y: -90, filter: 'blur(10px)', duration: 1 - outStart, ease: 'power2.in' }, outStart);
+  });
+
+  // Předěly kapitol: velké číslo vyjede z hloubky, přes obraz přejede pruh světla
+  document.querySelectorAll('.chapter').forEach((sec) => {
+    const num = sec.querySelector('.ch-num'), text = sec.querySelector('.ch-text'), wipe = sec.querySelector('.ch-wipe');
+    const t = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: 0.8 } });
+    t.fromTo(num, { scale: 0.55, opacity: 0, yPercent: 30, filter: 'blur(14px)' }, { scale: 1, opacity: 1, yPercent: 0, filter: 'blur(0px)', duration: 0.38, ease: 'power3.out' }, 0)
+      .to(num, { scale: 1.5, opacity: 0, yPercent: -25, filter: 'blur(10px)', duration: 0.32, ease: 'power2.in' }, 0.66)
+      .fromTo(text, { autoAlpha: 0, y: 120, filter: 'blur(10px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.3, ease: 'power2.out' }, 0.14)
+      .to(text, { autoAlpha: 0, y: -140, filter: 'blur(8px)', duration: 0.26, ease: 'power2.in' }, 0.7)
+      .fromTo(wipe, { yPercent: -120, opacity: 0 }, { yPercent: 280, opacity: 1, duration: 0.34, ease: 'power1.inOut' }, 0.02)
+      .to(wipe, { opacity: 0, duration: 0.06 }, 0.36)
+      .fromTo(wipe, { yPercent: -120, opacity: 0 }, { yPercent: 280, opacity: 1, duration: 0.3, ease: 'power1.inOut', immediateRender: false }, 0.66)
+      .to(wipe, { opacity: 0, duration: 0.05 }, 0.96);
   });
 
   setupScenes();
@@ -521,7 +540,8 @@ function start() {
     else if (moving && ++stillFor > 8) { moving = false; html.classList.remove('moving'); }
     tl.progress(current);
     tx += (mx - tx) * 0.06; ty += (my - ty) * 0.06;
-    tilt.style.transform = `rotateY(${tx * 7}deg) rotateX(${-ty * 6}deg)`;
+    const tt = performance.now() / 1000;
+    tilt.style.transform = `rotateY(${tx * 12 + Math.sin(tt * 0.6) * 9}deg) rotateX(${-ty * 9 + Math.sin(tt * 0.45) * 4}deg) rotateZ(${Math.sin(tt * 0.3) * 1.5}deg)`;
     progressEl.style.width = (target * 100).toFixed(2) + '%';
     depthBar.style.transform = `scaleY(${current})`;
     setDepth(current);
@@ -563,24 +583,17 @@ function setupScenes() {
 
   function layout() {
     const vw = innerWidth, vh = innerHeight, mobile = vw < 760;
-    const wide = !mobile && vw / vh > 1.05;
     geo.forEach((g) => {
-      if (wide) {
-        // široká obrazovka: fotka vpravo přes celou výšku, vlevo místo pro text
-        g.pw = Math.max(vw * 0.62, vh * g.ratio * 1.02);
-      } else {
-        // mobil: fotka pokryje celou obrazovku
-        g.pw = Math.max(vw, vh * g.ratio) * 1.04;
-      }
+      // fotka vždy pokryje celou obrazovku (žádné okraje, žádné pozadí pod ní)
+      g.pw = Math.max(vw, vh * g.ratio) * 1.04;
       g.ph = g.pw / g.ratio;
       g.plate.style.width = g.pw + 'px';
       g.plate.style.height = g.ph + 'px';
-      const X = wide ? vw - g.pw : Math.min(0, Math.max(vw - g.pw, vw * 0.5 - g.x * g.pw));
-      const Y = Math.min(0, Math.max(vh - g.ph, vh * (mobile ? 0.4 : 0.5) - g.y * g.ph));
+      const X = Math.min(0, Math.max(vw - g.pw, vw * (mobile ? 0.5 : 0.58) - g.x * g.pw));
+      const Y = Math.min(0, Math.max(vh - g.ph, vh * (mobile ? 0.4 : 0.48) - g.y * g.ph));
       g.fx = X + g.x * g.pw; g.fy = Y + g.y * g.ph;
       g.full = Math.hypot(Math.max(g.fx, vw - g.fx), Math.max(g.fy, vh - g.fy)) * 1.05;
     });
-    sec.classList.toggle('wide', wide);
   }
   const apply = (g) => {
     const { px, py, k } = g.cam;
