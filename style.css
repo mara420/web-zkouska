@@ -175,3 +175,9 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 .lbl span { background: rgba(7,8,11,.6); padding: 4px 8px; border-radius: 6px; }
 @media (max-width: 760px) { .lbl { font-size: 0.65rem; } .lbl b { width: 18px; } }
 @media (max-width: 760px) { .light .card { background: rgba(255,255,255,.55); border-color: rgba(0,0,0,.08); } }
+
+/* ---------- Pojistka bez 3D ---------- */
+.fallback { display: none; }
+.no3d .fallback { display: block; position: fixed; right: max(16px, 4vw); top: 50%; transform: translateY(-50%); height: min(86vh, 920px); width: auto; max-width: 60vw; object-fit: contain; z-index: 0; -webkit-mask-image: radial-gradient(closest-side, #000 75%, transparent); mask-image: radial-gradient(closest-side, #000 75%, transparent); }
+.no3d #scene { display: none; }
+@media (max-width: 760px) { .no3d .fallback { top: 12vh; transform: none; left: 50%; right: auto; translate: -50% 0; height: 46vh; } }

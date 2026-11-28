@@ -45,7 +45,8 @@
   </header>
 
   <canvas id="scene" role="img" aria-label="3D model hodinek KAIRO Meridian 01 s titanovým pouzdrem, tmavým ciferníkem a oranžovou vteřinovou ručkou. Ručky ukazují skutečný čas."></canvas>
-  <p class="nogl" id="nogl" hidden>Váš prohlížeč nepodporuje 3D (WebGL). Obsah stránky si ale přečtete normálně.</p>
+  <img class="fallback" src="hodinky.jpg" alt="Hodinky KAIRO Meridian 01 s titanovým pouzdrem, modrým ciferníkem a hnědým koženým řemínkem" width="500" height="920">
+  <p class="nogl" id="nogl" hidden>3D model se v tomto prohlížeči nespustil (chybí WebGL), proto vidíte jen obrázek hodinek.</p>
 
   <div class="labels" id="labels" aria-hidden="true"></div>
 
@@ -160,5 +161,17 @@
   </footer>
 
   <script type="module" src="main.js"></script>
+  <script>
+    // Pojistka: když se 3D do 6 s nespustí, schováme načítání a ukážeme obrázek hodinek
+    setTimeout(function () {
+      if (window.__kairo3d) return;
+      var d = document.documentElement;
+      d.classList.add('no3d');
+      d.classList.remove('loading');
+      var l = document.getElementById('loader'); if (l) l.remove();
+      document.getElementById('nogl').hidden = false;
+      document.querySelectorAll('.reveal, .split').forEach(function (el) { el.classList.add('in'); });
+    }, 6000);
+  </script>
 </body>
 </html>

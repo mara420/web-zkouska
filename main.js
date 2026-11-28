@@ -839,6 +839,6 @@ function tick() {
   }
   filmPass.uniforms.uTime.value = t;
   composer.render();
-  if (!loader.tasks.frame) loader.tasks.frame = true;
+  if (!loader.tasks.frame) { loader.tasks.frame = true; window.__kairo3d = true; }
 }
 tick();
