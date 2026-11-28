@@ -2,7 +2,7 @@
   --bg: #07080b;
   --fg: #f2efe8;
   --muted: #9a9aa3;
-  --accent: #ff5a1f;
+  --accent: #34d07f;
   --card: rgba(12, 13, 18, 0.55);
   --line: rgba(255, 255, 255, 0.1);
 }
@@ -49,7 +49,7 @@ a { color: inherit; }
   background: var(--accent); color: #111; padding: 14px 28px; border-radius: 999px;
   transition: transform .2s, box-shadow .2s;
 }
-.btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(255, 90, 31, 0.35); }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(52, 208, 127, 0.35); }
 .btn-small { padding: 9px 18px; font-size: 0.9rem; }
 
 #scene { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
@@ -154,7 +154,7 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 .cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: var(--accent); }
 .cursor-ring { width: 40px; height: 40px; margin: -20px 0 0 -20px; border: 1px solid rgba(242,239,232,.5);
   transition: width .3s, height .3s, margin .3s, background-color .3s, border-color .3s; }
-.cursor.hover .cursor-ring { width: 72px; height: 72px; margin: -36px 0 0 -36px; background: rgba(255,90,31,.12); border-color: var(--accent); }
+.cursor.hover .cursor-ring { width: 72px; height: 72px; margin: -36px 0 0 -36px; background: rgba(52,208,127,.12); border-color: var(--accent); }
 .cursor.press .cursor-ring { width: 28px; height: 28px; margin: -14px 0 0 -14px; }
 
 /* ---------- Detailní záběry ---------- */
@@ -170,7 +170,7 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 .labels { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
 .lbl { position: absolute; top: 0; left: 0; display: flex; align-items: center; gap: 8px; opacity: 0;
   font-family: "Space Grotesk", sans-serif; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; will-change: transform, opacity; }
-.lbl i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(255,90,31,.2); flex: none; }
+.lbl i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(52,208,127,.2); flex: none; }
 .lbl b { width: 42px; height: 1px; background: rgba(242,239,232,.45); flex: none; }
 .lbl span { background: rgba(7,8,11,.6); padding: 4px 8px; border-radius: 6px; }
 @media (max-width: 760px) { .lbl { font-size: 0.65rem; } .lbl b { width: 18px; } }
@@ -182,6 +182,20 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 .no3d #scene { display: none; }
 @media (max-width: 760px) { .no3d .fallback { top: 12vh; transform: none; left: 50%; right: auto; translate: -50% 0; height: 46vh; } }
 
-.credit { font-size: 0.75rem; max-width: 46rem; margin: 8px auto 0; opacity: .8; }
-.credit a { color: inherit; }
 .features strong { white-space: nowrap; }
+
+/* Popisky součástek vlevo od bodu */
+.lbl.flip { flex-direction: row-reverse; }
+
+/* Hloubkoměr */
+.depth { position: fixed; right: max(16px, env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); z-index: 30;
+  display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none;
+  font: 500 0.72rem/1 "Space Grotesk", sans-serif; letter-spacing: .08em; color: var(--muted); }
+.depth-track { width: 2px; height: 28vh; background: var(--line); position: relative; overflow: hidden; border-radius: 2px; }
+.depth-track span { position: absolute; inset: 0; background: var(--accent); transform-origin: top; transform: scaleY(0); }
+.no3d .depth { display: none; }
+@media (max-width: 760px) { .depth { top: auto; bottom: 16px; transform: none; } .depth-track { height: 14vh; } }
+
+/* Text u rozložených hodinek: vlevo dole, aby nepřekrýval součástky */
+.explode .card.center { margin: 0; text-align: left; max-width: 26rem; }
+.explode .card.center h2 { font-size: clamp(1.8rem, 3.4vw, 2.8rem); }

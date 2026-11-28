@@ -1,10 +1,10 @@
-# KAIRO Terra 01 – ukázkový 3D web
+# KAIRO Abyss 300 – ukázkový 3D web
 
 Produktová prezentace fiktivních hodinek ve stylu „scroll + 3D“.
 
-- **3D hodinky**: skutečný model chronografu (`assets/chronograph.glb`, 2,2 MB, komprimovaný meshopt + WebP). Ručky ukazují skutečný čas, barvy se přepínají přes varianty materiálů.
-- **Pozadí**: animovaná topografická mapa (shader), barva se mění podle sekce.
-- **Scroll animace** (GSAP ScrollTrigger + Lenis): kamera létá k detailům, sekce 360° s popisky.
+- **3D hodinky**: potápěčské hodinky vymodelované přímo v kódu (three.js, žádné externí modely). Ručky ukazují skutečný čas, luneta mění barvu, při scrollu se hodinky rozloží na pojmenované součástky.
+- **Pozadí**: podmořská scéna (shader) se světelnými paprsky a částicemi, s hloubkou scrollu tmavne.
+- **Scroll animace** (GSAP ScrollTrigger + Lenis): hodinky stojí uprostřed, kamera kolem nich krouží, karty s textem plynule najíždějí.
 - Bez sestavování (žádný build): stačí `index.html`, `style.css`, `main.js`.
 - Přístupnost: zoom povolený, popis 3D modelu pro čtečky, respektuje „omezit pohyb“, text je čitelný i bez 3D.
 
@@ -21,7 +21,3 @@ Po sloučení do `main` se web sám nasadí na GitHub Pages (workflow v `.github
 Jednorázově je potřeba v repozitáři zapnout: **Settings → Pages → Source: GitHub Actions**.
 
 KAIRO je fiktivní značka, texty jsou ukázkové.
-
-## Licence 3D modelu
-
-[Chronograph Watch](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ChronographWatch) – Eric Chadwick, Darmstadt Graphics Group, podle „Chronograph Watch Mudmaster“ od graphiccompressor, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Upraveno: komprese, loga na přezce a víku nahrazena čistým kovem.
