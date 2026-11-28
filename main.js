@@ -212,14 +212,16 @@ function start() {
   const S = (desk, mob) => (mobile ? mob : desk);
   // střed ciferníku je na fotce mírně vlevo nahoře, proto posun 5,7 % a 1,3 %
   const focus = (fx, fy, s) => ({ xPercent: 5.7 + (0.443 - fx) * 100 * s, yPercent: 1.3 + (0.487 - fy) * 100 * s, scale: s });
-  const base = { xPercent: 5.7, yPercent: 1.3, rotation: 0, rotationX: 0, rotationY: 0 };
+  const base = { x: 0, xPercent: 5.7, yPercent: 1.3, rotation: 0, rotationX: 0, rotationY: 0 };
+  // posun detailu na stranu, aby ho nepřekrývala karta s textem
+  const side = (f) => ({ x: S(f * innerWidth, 0) });
   const KEYS = {
     hero: { ...base, scale: S(0.92, 0.9), rotation: -8, xPercent: 5.7 + S(22, 0) },
     manifest: { ...base, scale: S(0.78, 0.7), rotation: 6, rotationY: -16, xPercent: 5.7 + S(-22, 0) },
-    bezel: { ...base, ...focus(0.24, 0.36, S(1.55, 1.35)), rotation: 3 },
-    dial: { ...base, ...focus(0.48, 0.52, S(1.7, 1.45)), rotation: 0 },
-    crown: { ...base, ...focus(0.8, 0.49, S(1.85, 1.5)), rotation: -4 },
-    bracelet: { ...base, ...focus(0.45, 0.82, S(1.5, 1.3)), rotation: 0 },
+    bezel: { ...base, ...focus(0.24, 0.36, S(1.55, 1.35)), ...side(-0.17), rotation: 3 },
+    dial: { ...base, ...focus(0.48, 0.52, S(1.7, 1.45)), ...side(0.17), rotation: 0 },
+    crown: { ...base, ...focus(0.84, 0.49, S(1.85, 1.5)), ...side(0.16), rotation: -4 },
+    bracelet: { ...base, ...focus(0.45, 0.8, S(1.5, 1.3)), ...side(-0.17), rotation: 0 },
     explode: { ...base, scale: S(0.64, 0.62), rotationX: 54, rotation: -30, xPercent: 5.7 + S(10, 0), yPercent: 1.3 + S(20, 30) },
     colors: { ...base, scale: S(0.82, 0.72), rotation: -4, xPercent: 5.7 + S(20, 0) },
     specs: { ...base, scale: S(0.74, 0.66), rotation: 10, rotationY: 14, xPercent: 5.7 + S(-20, 0) },
