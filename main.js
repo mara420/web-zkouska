@@ -648,7 +648,7 @@ function setupScenes() {
         tl2.fromTo(g.cam, { k: 1.0 }, { k: 1.06, duration: 0.6, ease: 'none', onUpdate: () => apply(g), immediateRender: false }, t0 + 0.4);
         // předchozí scéna se mírně vzdálí a ztmavne
         const p = geo[i - 1];
-        tl2.to(p.plate, { filter: 'brightness(.6)', duration: 0.5, immediateRender: false }, t0 - 0.2);
+        tl2.fromTo(p.plate, { filter: 'brightness(1)' }, { filter: 'brightness(0.6)', duration: 0.5, immediateRender: false }, t0 - 0.2);
       }
     });
     // konec: scéna zmizí a vrátí se plovoucí hodinky
