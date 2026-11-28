@@ -282,12 +282,10 @@ main { z-index: 2; }
 @media (prefers-reduced-motion: reduce) { .js .glass-card { clip-path: none; transition: none; } }
 
 /* ---------- Na ruce: filmové scény s našimi hodinkami ---------- */
-.wrist { position: relative; z-index: 3; height: 520vh; }
+.wrist { position: relative; z-index: 3; height: 520vh; padding: 0; }
 .wrist-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; }
 .scene { position: absolute; inset: 0; overflow: hidden; clip-path: circle(0 at 50% 50%); }
 .plate { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
-.wide .plate { -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%); mask-image: linear-gradient(90deg, transparent, #000 45%); }
-.wide .scene-shade { background: linear-gradient(to top, rgba(5,6,8,.5), transparent 35%); }
 .scene { background: var(--bg); }
 .plate .ph { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .plate .kh { position: absolute; height: auto; transform-origin: 43.7% 50%;
@@ -400,3 +398,28 @@ button.btn { border: 0; cursor: pointer; font-size: 1rem; }
 @media (max-width: 760px) {
   .card.glass-card { background: linear-gradient(to top, rgba(5,6,8,.75), rgba(5,6,8,.35)); border-radius: 18px; padding: 18px; }
 }
+
+/* ---------- Předěly kapitol ---------- */
+.chapter { position: relative; z-index: 2; height: 170vh; padding: 0; }
+.ch-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; align-items: center; padding: 0 max(16px, 7vw); }
+.ch-num { position: absolute; left: max(8px, 3vw); top: 50%; translate: 0 -50%; font: 700 clamp(12rem, 38vw, 34rem)/.8 "Space Grotesk", sans-serif;
+  color: transparent; -webkit-text-stroke: 1.5px rgba(52,208,127,.35); letter-spacing: -.04em; pointer-events: none; will-change: transform, opacity; }
+.ch-text { position: relative; max-width: 30rem; }
+.ch-text h2 { font-size: clamp(2.6rem, 6.4vw, 5.6rem); margin: .2em 0 .25em; line-height: .95; }
+.ch-sub { color: rgba(242,239,232,.78); margin: 0; max-width: 24rem; }
+.ch-wipe { position: absolute; left: -10%; right: -10%; top: 0; height: 38vh; pointer-events: none; opacity: 0;
+  background: linear-gradient(180deg, transparent, rgba(52,208,127,.10) 40%, rgba(230,255,246,.22) 50%, rgba(52,208,127,.10) 60%, transparent);
+  filter: blur(6px); mix-blend-mode: screen; }
+@media (max-width: 759px) {
+  .ch-sticky { align-items: flex-end; padding-bottom: 14vh; }
+  .ch-num { top: 62%; font-size: 15rem; }
+}
+.noanim .chapter, .reduce .chapter { height: auto; }
+.noanim .ch-sticky, .reduce .ch-sticky { position: relative; height: auto; padding-top: 18vh; padding-bottom: 18vh; }
+
+/* ---------- Záruky a limitovaná série ---------- */
+.promise { list-style: none; padding: 0; margin: 1.2rem 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.promise li { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; color: var(--muted); font-size: .85rem; line-height: 1.3; }
+.promise b { display: block; color: var(--fg); font: 600 1.15rem/1.2 "Space Grotesk", sans-serif; }
+.edition { letter-spacing: .14em; text-transform: uppercase; font-size: .8rem; }
+.edition span { color: var(--accent); }
