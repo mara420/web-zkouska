@@ -179,14 +179,27 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 
 /* Hloubkoměr */
 .depth { position: fixed; right: max(16px, env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); z-index: 30;
-  display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none;
-  font: 500 0.72rem/1 "Space Grotesk", sans-serif; letter-spacing: .08em; color: var(--muted); }
-.depth-track { width: 2px; height: 28vh; background: var(--line); position: relative; overflow: hidden; border-radius: 2px; }
-.depth-track span { position: absolute; inset: 0; background: var(--accent); transform-origin: top; transform: scaleY(0); }
+  display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none;
+  font: 500 0.68rem/1 "Space Grotesk", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.depth-value { font: 500 1.9rem/1 "Space Grotesk", sans-serif; letter-spacing: -.02em; color: var(--fg); text-transform: none; font-variant-numeric: tabular-nums; }
+.depth-value small { font-size: .8rem; margin-left: 3px; color: var(--muted); }
+.depth-track { width: 2px; height: 30vh; background: var(--line); position: relative; border-radius: 2px; margin-right: 6px; }
+.depth-track > span { position: absolute; inset: 0; background: linear-gradient(var(--accent), #4aa3ff); transform-origin: top; transform: scaleY(0); border-radius: 2px; }
+.depth-track i { position: absolute; right: 8px; top: calc(var(--p) * 100%); translate: 0 -50%; font-style: normal; font-size: .6rem; letter-spacing: .08em; opacity: .55; }
+.depth-track i::after { content: ""; position: absolute; right: -10px; top: 50%; width: 6px; height: 1px; background: var(--muted); }
+.depth-zone { max-width: 9rem; text-align: right; color: var(--fg); opacity: .8; transition: opacity .4s; }
 @media (max-width: 760px) { .depth { display: none; } }
 
 /* ---------- Pozadí ---------- */
-.backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  background: linear-gradient(180deg, var(--w1, #1d6a74), var(--w2, #0a2a33)); }
+/* paprsky světla u hladiny, s hloubkou mizí */
+.rays { position: absolute; inset: -20% -10% 30%; opacity: var(--rays, 1);
+  background: repeating-linear-gradient(100deg, rgba(190,255,245,.0) 0 6%, rgba(190,255,245,.07) 7% 9%, rgba(190,255,245,0) 11% 16%);
+  -webkit-mask: linear-gradient(#000, transparent); mask: linear-gradient(#000, transparent);
+  animation: rays 14s ease-in-out infinite alternate; }
+@keyframes rays { to { transform: translateX(4%) skewX(-3deg); } }
+@media (prefers-reduced-motion: reduce) { .rays { animation: none; } }
 .glow { position: absolute; left: 50%; top: 50%; width: 120vmax; height: 120vmax; translate: -50% -50%;
   background: radial-gradient(closest-side, rgba(28, 120, 70, .28), rgba(16, 60, 45, .12) 45%, transparent 70%); }
 .bigword { position: absolute; top: 50%; left: 0; translate: 0 -50%; white-space: nowrap; will-change: transform;
@@ -322,3 +335,29 @@ main { z-index: 2; }
 .cta-lead { max-width: 28rem; color: var(--muted); font-weight: 300; margin: 0 auto 1.2em; }
 .card p:not(.eyebrow) { font-weight: 300; }
 .explode { height: 420vh; }
+
+/* ---------- Konfigurátor ---------- */
+.config { max-width: 27rem; }
+.opt { margin-top: 1rem; }
+.opt-name { display: block; font: 500 .7rem/1 "Space Grotesk", sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.opt .swatches { margin-top: 0; gap: 8px; }
+.opt .swatch { font-size: .82rem; padding: 6px 12px 6px 7px; }
+.swatch { transition: border-color .3s, background .3s; }
+.swatch[aria-pressed="true"] { background: rgba(52, 208, 127, .1); }
+.config-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.config-foot small { display: block; color: var(--muted); font-size: .75rem; }
+.config-foot strong { font: 500 1.4rem/1.2 "Space Grotesk", sans-serif; font-variant-numeric: tabular-nums; }
+.dial-tint { position: absolute; inset: 0; mix-blend-mode: screen; background: var(--dial, transparent); transition: background .8s ease;
+  -webkit-mask: url(assets/p-dial.webp) center / 100% 100% no-repeat; mask: url(assets/p-dial.webp) center / 100% 100% no-repeat; }
+.metal-img { transition: filter .8s ease; }
+@media (max-width: 760px) { .config { padding: 16px; } .config h2 { font-size: 1.8rem; } .config > p:not(.eyebrow) { display: none; } }
+
+/* Okno rezervace (jen ukázka) */
+.modal { position: fixed; inset: 0; z-index: 250; display: grid; place-items: center; padding: 16px; background: rgba(3,4,6,.6); backdrop-filter: blur(6px); }
+.modal[hidden] { display: none; }
+.modal-box { position: relative; width: min(28rem, 100%); padding: 28px; border-radius: 18px; clip-path: none !important; animation: pop .5s cubic-bezier(.2,.7,.2,1); }
+@keyframes pop { from { opacity: 0; transform: translateY(20px) scale(.97); } }
+.modal-box h3 { font: 700 1.7rem/1.1 "Space Grotesk", sans-serif; margin: .3em 0 .2em; }
+.modal-note { color: var(--muted); font-size: .88rem; font-weight: 300; }
+.modal-x { position: absolute; right: 12px; top: 10px; background: none; border: 0; color: var(--fg); font-size: 1.6rem; cursor: pointer; line-height: 1; }
+button.btn { border: 0; cursor: pointer; font-size: 1rem; }
