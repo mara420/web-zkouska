@@ -15,11 +15,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/p-dial.webp">
   <link rel="preload" as="image" href="assets/p-bezel.webp">
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=15">
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-  <script src="main.js?v=14" defer></script>
+  <script src="main.js?v=15" defer></script>
 </head>
 <body>
   <div class="loader" id="loader" aria-hidden="true">
@@ -61,6 +61,7 @@
       <span style="--a:180deg">70 h rezerva</span>
       <span style="--a:270deg">Ocel 904L</span>
     </div>
+    <svg class="hud" id="hud" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg>
     <div class="intro" id="intro">
     <div class="tilt" id="tilt">
       <div class="watch" id="watch">
@@ -71,16 +72,25 @@
             <img class="metal-back" src="assets/p-strap-bottom.webp" alt="" width="1600" height="1716">
             <img class="metal-back" src="assets/p-case.webp" alt="" width="1600" height="1716">
             <img class="metal-back" src="assets/p-crown.webp" alt="" width="1600" height="1716">
-            <svg class="caseback metal-back" viewBox="-100 -100 200 200" aria-hidden="true">
+            <svg class="caseback metal-back cb-inner" viewBox="-100 -100 200 200" aria-hidden="true">
+              <defs><clipPath id="cbClip"><circle r="66"/></clipPath><radialGradient id="cbShade" r="70%"><stop offset=".7" stop-color="rgba(0,0,0,0)"/><stop offset="1" stop-color="rgba(0,0,0,.55)"/></radialGradient></defs>
+              <circle r="70" fill="#2a2e33"/>
+              <image class="mv-photo" href="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Mechanics_movement_feinmechanik_wrist_watch_clock_automatic_gmt_master_gmt-932709.jpg%21d.jpg/1280px-Mechanics_movement_feinmechanik_wrist_watch_clock_automatic_gmt_master_gmt-932709.jpg%21d.jpg" x="-92" y="-79" width="221" height="200" preserveAspectRatio="none" clip-path="url(#cbClip)"/>
+              <circle r="66" fill="url(#cbShade)"/>
+              <g class="cb-move"><g class="cb-rotor"><path d="M0 0 L-58 -13 A60 60 0 0 1 58 -13 Z" fill="url(#rotor)" stroke="#5b6167" stroke-width=".8"/><text x="0" y="-34" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="7" letter-spacing="2" fill="#3a3f44">KAIRO · K-300</text><circle r="5.5" fill="#c9cdd1" stroke="#5b6167"/></g></g>
+            </svg>
+          </div>
+        </div>
+        <div class="part back cbpart" data-part="caseback">
+          <div class="back-inner">
+            <svg class="caseback metal-back cb-ring" viewBox="-100 -100 200 200" aria-hidden="true">
               <defs>
                 <radialGradient id="cbSteel" cx="38%" cy="32%" r="80%"><stop offset="0" stop-color="#eef1f4"/><stop offset=".45" stop-color="#9aa2a9"/><stop offset=".8" stop-color="#5d646b"/><stop offset="1" stop-color="#3a3f44"/></radialGradient>
                 <path id="cbText" d="M0,-80 A80,80 0 1,1 -0.1,-80"/>
                 <radialGradient id="cbGlass" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="rgba(255,255,255,.35)"/><stop offset=".35" stop-color="rgba(255,255,255,.04)"/><stop offset="1" stop-color="rgba(160,220,255,.12)"/></radialGradient>
               </defs>
-              <circle r="99" fill="url(#cbSteel)"/>
-              <g fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.2">
-                <circle r="94"/><circle r="66"/>
-              </g>
+              <path fill="url(#cbSteel)" fill-rule="evenodd" d="M0-99A99 99 0 1 1 0 99A99 99 0 1 1 0-99ZM0-64A64 64 0 1 0 0 64A64 64 0 1 0 0-64Z"/>
+              <g fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.2"><circle r="94"/><circle r="66"/></g>
               <g fill="#4a5056">
                 <rect x="-6" y="-99" width="12" height="7" rx="1"/><rect x="-6" y="92" width="12" height="7" rx="1"/>
                 <rect x="-99" y="-6" width="7" height="12" rx="1"/><rect x="92" y="-6" width="7" height="12" rx="1"/>
@@ -88,16 +98,10 @@
                 <rect x="-6" y="-99" width="12" height="7" rx="1" transform="rotate(225)"/><rect x="-6" y="-99" width="12" height="7" rx="1" transform="rotate(315)"/>
               </g>
               <text font-family="Space Grotesk, sans-serif" font-size="8.2" letter-spacing="2.2" fill="#2b3035"><textPath href="#cbText">KAIRO · ABYSS 300 · AUTOMATIC · 300 M / 1000 FT · OCEL 904L · SAFÍR ·</textPath></text>
-              <g class="cb-move">
-                <circle r="64" fill="url(#mvBase)"/>
-                <circle r="64" fill="url(#stripes)"/>
-                <g class="mv-balance" transform="translate(-28 25)"><circle r="14" fill="none" stroke="#c9a45c" stroke-width="2.4"/><circle r="2" fill="#8b1d2c"/><path d="M-14 0H14M0-14V14" stroke="#c9a45c" stroke-width="1.6"/></g>
-                <g fill="#8b1d2c"><circle cx="20" cy="-30" r="2.2"/><circle cx="34" cy="-6" r="2.2"/><circle cx="-6" cy="-40" r="2.2"/><circle cx="12" cy="37" r="2.2"/></g>
-                <g class="cb-rotor"><path d="M0 0 L-58 -13 A60 60 0 0 1 58 -13 Z" fill="url(#rotor)" stroke="#5b6167" stroke-width=".8"/><text x="0" y="-34" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="7" letter-spacing="2" fill="#3a3f44">KAIRO · K-300</text><circle r="5.5" fill="#c9cdd1" stroke="#5b6167"/></g>
-                <circle r="64" fill="url(#cbGlass)"/>
-                <circle r="64" fill="none" stroke="#2c3135" stroke-width="2"/>
-              </g>
+              <circle r="64" fill="url(#cbGlass)"/>
+              <circle r="64" fill="none" stroke="#2c3135" stroke-width="2"/>
             </svg>
+            <i class="anchor" style="left:40%;top:22%"></i>
           </div>
         </div>
         <div class="part" data-part="strapTop"><img src="assets/p-strap-top.webp" alt="" width="1600" height="1716"><i class="anchor" style="left:44%;top:6%"></i></div>
@@ -110,16 +114,9 @@
               <pattern id="stripes" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><rect width="8" height="8" fill="none"/><rect width="4" height="8" fill="rgba(255,255,255,.12)"/></pattern>
               <linearGradient id="rotor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f3f5"/><stop offset=".5" stop-color="#9aa1a8"/><stop offset="1" stop-color="#e3e6e9"/></linearGradient>
             </defs>
-            <circle r="98" fill="url(#mvBase)"/>
-            <circle r="98" fill="url(#stripes)"/>
+            <clipPath id="mvClip"><circle r="98"/></clipPath>
+            <image href="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Mechanics_movement_feinmechanik_wrist_watch_clock_automatic_gmt_master_gmt-932709.jpg%21d.jpg/1280px-Mechanics_movement_feinmechanik_wrist_watch_clock_automatic_gmt_master_gmt-932709.jpg%21d.jpg" x="-138.5" y="-119.4" width="338" height="306" preserveAspectRatio="none" clip-path="url(#mvClip)"/>
             <circle r="98" fill="none" stroke="#2c3135" stroke-width="2"/>
-            <g class="mv-balance" transform="translate(-42 38)">
-              <circle r="22" fill="none" stroke="#c9a45c" stroke-width="3"/>
-              <circle r="2.5" fill="#8b1d2c"/>
-              <path d="M-22 0H22M0-22V22" stroke="#c9a45c" stroke-width="2"/>
-            </g>
-            <g fill="#8b1d2c"><circle cx="30" cy="-46" r="3"/><circle cx="52" cy="-10" r="3"/><circle cx="-10" cy="-60" r="3"/><circle cx="18" cy="56" r="3"/><circle cx="-64" cy="-14" r="3"/></g>
-            <g fill="none" stroke="#5b6167" stroke-width="1.2"><circle cx="30" cy="-46" r="9"/><circle cx="52" cy="-10" r="9"/><circle cx="18" cy="56" r="9"/></g>
             <g class="mv-rotor">
               <path d="M0 0 L-88 -20 A90 90 0 0 1 88 -20 Z" fill="url(#rotor)" stroke="#5b6167" stroke-width="1"/>
               <text x="0" y="-52" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11" letter-spacing="3" fill="#3a3f44">KAIRO · K-300</text>
@@ -142,6 +139,7 @@
   </div>
   <img class="static-watch" src="assets/kairo-abyss.webp" alt="Potápěčské hodinky KAIRO Abyss 300 se zelenou keramickou lunetou, černým ciferníkem a ocelovým náramkem" width="1600" height="1716">
 
+  <div class="grain" aria-hidden="true"></div>
   <div class="labels" id="labels" aria-hidden="true"></div>
   <div class="depth" aria-hidden="true">
     <span class="depth-label">Hloubka</span>
@@ -396,6 +394,7 @@
   <footer class="footer">
     <p>KAIRO je fiktivní značka. Ukázkový web, žádné skutečné objednávky.</p>
     <p class="credit">Fotografie hodinek: Francis Flinch, úprava Pittigrilli, <a href="https://commons.wikimedia.org/wiki/File:Steeldive_SD8205-1_Diving_watch_(edited,_without_background).jpg">Wikimedia Commons</a>, volné dílo (CC0). Upraveno: barva lunety, logo KAIRO, rozdělení na součástky.</p>
+    <p class="credit">Fotka strojku: <a href="https://commons.wikimedia.org/wiki/File:Mechanics_movement_feinmechanik_wrist_watch_clock_automatic_gmt_master_gmt-932709.jpg!d.jpg">Wikimedia Commons</a>, volné dílo (CC0).</p>
     <p class="credit">Fotky lidí: Ninety Seven Years a OMAR _AL1, <a href="https://www.pexels.com/">Pexels</a> (volná licence Pexels). Hodinky na fotkách jsme vyměnili za KAIRO Abyss 300.</p>
   </footer>
 </body>
