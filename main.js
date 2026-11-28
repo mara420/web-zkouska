@@ -34,7 +34,13 @@ document.querySelectorAll('h1.reveal, h2.reveal').forEach((h) => {
 const io = new IntersectionObserver((entries) => {
   entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
 }, { threshold: 0.2 });
-function startReveals() { document.querySelectorAll('.reveal, .split').forEach((el) => io.observe(el)); }
+function startReveals() {
+  const animated = !document.documentElement.matches('.noanim, .reduce');
+  document.querySelectorAll('.reveal, .split, .glass-card').forEach((el) => {
+    if (animated && el.closest('.scene')) return; // ty řídí scény na ruce
+    io.observe(el);
+  });
+}
 
 /* ---------- Načítací obrazovka ---------- */
 const loader = (() => {
@@ -95,16 +101,6 @@ if (window.matchMedia('(pointer: fine)').matches && !reduceMotion) {
     requestAnimationFrame(follow);
   })();
 }
-
-/* ---------- Video v úvodu (při omezení pohybu zůstane jen fotka) ---------- */
-(() => {
-  const v = document.getElementById('hero-video');
-  if (!v || reduceMotion) return;
-  v.playbackRate = 0.8;
-  const play = () => v.play().catch(() => {});
-  play();
-  v.addEventListener('canplay', play, { once: true });
-})();
 
 /* ---------- Tlačítko objednávky (demo) ---------- */
 document.getElementById('order').addEventListener('click', (e) => {
@@ -233,7 +229,7 @@ function start() {
     dial: { ...base, ...focus(0.48, 0.52, S(1.7, 1.45)), ...side(0.17), rotation: 0 },
     crown: { ...base, ...focus(0.84, 0.49, S(1.85, 1.5)), ...side(0.16), rotation: -4 },
     bracelet: { ...base, ...focus(0.45, 0.8, S(1.5, 1.3)), ...side(-0.17), rotation: 0 },
-    wrist: { ...base, scale: S(0.4, 0.4), rotation: 20, opacity: 0, yPercent: 1.3 - 40 },
+    wrist: { ...base, scale: S(0.8, 0.78), rotation: 8 },
     explode: { ...base, scale: S(0.64, 0.62), rotationX: 54, rotation: -30, xPercent: 5.7 + S(10, 0), yPercent: 1.3 + S(20, 30) },
     colors: { ...base, scale: S(0.82, 0.72), rotation: -4, xPercent: 5.7 + S(20, 0) },
     specs: { ...base, scale: S(0.74, 0.66), rotation: 10, rotationY: 14, xPercent: 5.7 + S(-20, 0) },
@@ -273,10 +269,10 @@ function start() {
       if (key === 'hero') return;
       const t = at(sec);
       // u každé sekce hodinky chvíli stojí (hold), přesun probíhá jen mezi sekcemi
-      const hold = key === 'explode' ? 0 : (innerHeight * 0.22) / maxScroll();
+      const hold = key === 'explode' ? 0 : (innerHeight * (key === 'wrist' ? 0.45 : 0.22)) / maxScroll();
       const tStart = Math.max(prevT, t - hold);
       const d = Math.max(0.001, tStart - prevT);
-      tl.fromTo(watch, { ...KEYS[prevKey] }, { ...KEYS[key], duration: d, ease: 'sine.inOut', immediateRender: false }, prevT);
+      tl.fromTo(watch, { ...KEYS[prevKey] }, { ...KEYS[key], duration: d, ease: 'power2.inOut', immediateRender: false }, prevT);
       if (key === 'explode') {
         const h = innerHeight;
         const tFull = at(sec, h * 1.0);
@@ -300,8 +296,6 @@ function start() {
     });
     // Odlesk světla přejede přes hodinky několikrát během scrollu
     tl.fromTo('#sweep', { backgroundPosition: '120% 0' }, { backgroundPosition: '-120% 0', duration: 0.12, ease: 'none', repeat: 7, yoyo: true }, 0);
-    // Video v úvodu se při scrollu pomalu přiblíží a zmizí
-    tl.fromTo('#hero-media', { opacity: 1, scale: 1 }, { opacity: 0, scale: 1.15, duration: Math.max(0.01, at(sections[1]) * 0.9), ease: 'none' }, 0);
     tl.fromTo('.bigword', { xPercent: 0 }, { xPercent: -45, duration: 1, ease: 'none' }, 0);
     tl.fromTo('#orbit', { rotation: 0 }, { rotation: 200, duration: at(sections[2]), ease: 'none' }, 0);
     tl.fromTo('#orbit', { opacity: 1, scale: 1 }, { opacity: 0, scale: 0.7, duration: 0.04, immediateRender: false }, Math.max(0, at(sections[2]) - 0.05));
@@ -309,32 +303,19 @@ function start() {
   }
   build();
 
-  // Na ruce: fotky jedou zleva doprava, uvnitř rámečků se pomalu posouvají (parallax)
-  const wristSec = document.getElementById('na-ruce');
-  const track = document.getElementById('wrist-track');
-  const shots = [...track.querySelectorAll('.shot')];
-  gsap.to(track, {
-    x: () => -(track.scrollWidth - innerWidth),
-    ease: 'none',
-    scrollTrigger: { trigger: wristSec, start: 'top top', end: 'bottom bottom', scrub: 1.2, invalidateOnRefresh: true },
-  });
-  shots.forEach((shot, i) => {
-    const img = shot.querySelector('img');
-    gsap.fromTo(img, { xPercent: 8, scale: 1.12 }, {
-      xPercent: -8, scale: 1, ease: 'none',
-      scrollTrigger: { trigger: wristSec, start: 'top bottom', end: 'bottom top', scrub: 1.2 },
-    });
-    gsap.fromTo(shot, { opacity: 0.35, rotation: i % 2 ? 2 : -2 }, {
-      opacity: 1, rotation: 0, ease: 'none',
-      scrollTrigger: { trigger: wristSec, start: () => 'top+=' + (i / shots.length) * (wristSec.offsetHeight - innerHeight * 1.4) + ' top', end: '+=' + innerHeight * 0.7, scrub: 1 },
-    });
-  });
+  // Detaily: filmové pruhy nahoře a dole, rozostřené pozadí
+  document.querySelectorAll('.detail').forEach((sec) => ScrollTrigger.create({
+    trigger: sec, start: 'top 45%', end: 'bottom 55%',
+    onToggle: (self) => html.classList.toggle('cine', self.isActive),
+  }));
+
+  setupScenes();
 
   // Plynulé dobíhání: časová osa se k pozici scrollu přibližuje s mírným zpožděním
   const progressEl = document.getElementById('progress');
   const depthBar = document.getElementById('depth-bar');
   const depthVal = document.getElementById('depth-value');
-  let target = 0, current = 0;
+  let target = 0, current = 0, moving = false, stillFor = 0;
   ScrollTrigger.create({
     start: 0, end: 'max',
     onUpdate: (self) => { target = self.progress; },
@@ -348,8 +329,11 @@ function start() {
   }, { passive: true });
 
   gsap.ticker.add(() => {
-    current += (target - current) * 0.085;
+    current += (target - current) * 0.07;
     if (Math.abs(target - current) < 0.00005) current = target;
+    // Během pohybu GPU vrstvy, v klidu ostré překreslení (proto není zoom rozmazaný)
+    if (Math.abs(target - current) > 0.0004) { stillFor = 0; if (!moving) { moving = true; html.classList.add('moving'); } }
+    else if (moving && ++stillFor > 8) { moving = false; html.classList.remove('moving'); }
     tl.progress(current);
     tx += (mx - tx) * 0.06; ty += (my - ty) * 0.06;
     tilt.style.transform = `rotateY(${tx * 7}deg) rotateX(${-ty * 6}deg)`;
@@ -371,6 +355,111 @@ function start() {
       lenis.scrollTo(el, { duration: 1.8 });
     }));
   }
+}
+
+/* =========================================================
+   Na ruce: filmové scény. Plovoucí hodinky „přistanou“ na zápěstí,
+   kamera odjede, další scény se otevírají kruhem kolem hodinek.
+   ========================================================= */
+function setupScenes() {
+  const sec = document.getElementById('na-ruce');
+  const scenes = [...sec.querySelectorAll('.scene')];
+  const countEl = document.getElementById('wrist-count');
+  const intro = document.getElementById('intro');
+  const tilt = document.getElementById('tilt');
+  const N = scenes.length;
+  let tl2;
+
+  const geo = scenes.map((el) => ({
+    el, plate: el.querySelector('.plate'), title: el.querySelector('h2'),
+    x: +el.dataset.x / 100, y: +el.dataset.y / 100, r: +el.dataset.r / 100, ratio: +el.dataset.ratio,
+    cam: { px: 0, py: 0, k: 1 }, clip: { r: 0 },
+  }));
+
+  function layout() {
+    const vw = innerWidth, vh = innerHeight, mobile = vw < 760;
+    const wide = !mobile && vw / vh > 1.05;
+    geo.forEach((g) => {
+      if (wide) {
+        // široká obrazovka: fotka vpravo přes celou výšku, vlevo místo pro text
+        g.pw = Math.max(vw * 0.62, vh * g.ratio * 1.02);
+      } else {
+        // mobil: fotka pokryje celou obrazovku
+        g.pw = Math.max(vw, vh * g.ratio) * 1.04;
+      }
+      g.ph = g.pw / g.ratio;
+      g.plate.style.width = g.pw + 'px';
+      g.plate.style.height = g.ph + 'px';
+      const X = wide ? vw - g.pw : Math.min(0, Math.max(vw - g.pw, vw * 0.5 - g.x * g.pw));
+      const Y = Math.min(0, Math.max(vh - g.ph, vh * (mobile ? 0.4 : 0.5) - g.y * g.ph));
+      g.fx = X + g.x * g.pw; g.fy = Y + g.y * g.ph;
+      g.full = Math.hypot(Math.max(g.fx, vw - g.fx), Math.max(g.fy, vh - g.fy)) * 1.05;
+    });
+    sec.classList.toggle('wide', wide);
+  }
+  const apply = (g) => {
+    const { px, py, k } = g.cam;
+    g.plate.style.transform = `translate(${px - g.x * g.pw * k}px, ${py - g.y * g.ph * k}px) scale(${k})`;
+    g.el.style.clipPath = `circle(${g.clip.r}px at ${px}px ${py}px)`;
+  };
+
+  function build() {
+    if (tl2) { tl2.scrollTrigger.kill(); tl2.kill(); }
+    layout();
+    // kde jsou plovoucí hodinky (střed ciferníku) a jak jsou velké
+    const tr = tilt.getBoundingClientRect();
+    const cx = tr.left + tr.width / 2, cy = tr.top + tr.height / 2;
+    const watchW = document.getElementById('watch').offsetWidth;
+    const sWrist = innerWidth < 760 ? 0.78 : 0.8;
+    const bezelPx = 0.36 * watchW * sWrist;
+
+    tl2 = gsap.timeline({
+      defaults: { ease: 'power2.inOut' },
+      scrollTrigger: {
+        trigger: sec, start: 'top top', end: 'bottom bottom', scrub: 0.6,
+        onToggle: (self) => sec.classList.toggle('live', self.isActive),
+        onUpdate: (self) => {
+          const i = Math.min(N - 1, Math.floor(self.progress * N * 0.999));
+          countEl.textContent = String(i + 1).padStart(2, '0');
+          geo.forEach((g, j) => {
+            const on = self.isActive && j === i;
+            g.el.classList.toggle('on', on);
+            g.title.classList.toggle('in', on);
+          });
+        },
+      },
+    });
+
+    geo.forEach((g, i) => {
+      const t0 = i; // každá scéna má 1 jednotku
+      if (i === 0) {
+        // 1) hodinky přesně na místě plovoucích hodinek, stejně velké
+        const k0 = bezelPx / (g.r * g.pw);
+        tl2.fromTo(g.cam, { px: cx, py: cy, k: k0 }, { px: g.fx, py: g.fy, k: 1, duration: 0.7, ease: 'power3.inOut', onUpdate: () => apply(g), immediateRender: false }, 0);
+        tl2.fromTo(g.clip, { r: 0 }, { r: bezelPx * 1.05, duration: 0.03, ease: 'none', onUpdate: () => apply(g), immediateRender: false }, 0);
+        tl2.fromTo(g.clip, { r: bezelPx * 1.05 }, { r: g.full, duration: 0.45, ease: 'power2.in', onUpdate: () => apply(g), immediateRender: false }, 0.03);
+        tl2.fromTo(intro, { opacity: 1 }, { opacity: 0, duration: 0.12, ease: 'none', immediateRender: false }, 0.02);
+        tl2.fromTo(g.cam, { k: 1 }, { k: 1.06, duration: 0.6, ease: 'none', onUpdate: () => apply(g), immediateRender: false }, 0.7);
+        g.cam.px = cx; g.cam.py = cy; g.cam.k = k0; g.clip.r = 0; apply(g);
+      } else {
+        // další scény: kruh se otevře kolem hodinek, kamera pomalu najíždí
+        g.cam.px = g.fx; g.cam.py = g.fy; g.cam.k = 1.15; g.clip.r = 0; apply(g);
+        tl2.fromTo(g.clip, { r: 0 }, { r: g.full, duration: 0.5, ease: 'power3.inOut', onUpdate: () => apply(g), immediateRender: false }, t0 - 0.2);
+        tl2.fromTo(g.cam, { k: 1.15 }, { k: 1.0, duration: 0.6, ease: 'power3.out', onUpdate: () => apply(g), immediateRender: false }, t0 - 0.2);
+        tl2.fromTo(g.cam, { k: 1.0 }, { k: 1.06, duration: 0.6, ease: 'none', onUpdate: () => apply(g), immediateRender: false }, t0 + 0.4);
+        // předchozí scéna se mírně vzdálí a ztmavne
+        const p = geo[i - 1];
+        tl2.to(p.plate, { filter: 'brightness(.6)', duration: 0.5, immediateRender: false }, t0 - 0.2);
+      }
+    });
+    // konec: scéna zmizí a vrátí se plovoucí hodinky
+    const last = geo[N - 1];
+    tl2.to(last.el, { opacity: 0, duration: 0.3, ease: 'none' }, N - 0.45);
+    tl2.fromTo(intro, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'none', immediateRender: false }, N - 0.45);
+  }
+  build();
+  let rt;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { build(); ScrollTrigger.refresh(); }, 250); });
 }
 
 if (document.readyState === 'complete') start(); else window.addEventListener('load', start);

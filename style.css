@@ -200,9 +200,11 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 
 /* ---------- Hodinky uprostřed ---------- */
 .stage { position: fixed; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none; perspective: 1600px; }
-.tilt { transform-style: preserve-3d; will-change: transform; }
-.watch { position: relative; width: min(70vh, 84vw); aspect-ratio: 1600 / 1716; transform-style: preserve-3d; will-change: transform; }
-.part { position: absolute; inset: 0; will-change: transform; }
+.tilt { transform-style: preserve-3d; }
+.watch { position: relative; width: min(70vh, 84vw); aspect-ratio: 1600 / 1716; transform-style: preserve-3d; }
+.part { position: absolute; inset: 0; }
+/* will-change jen během pohybu; v klidu prohlížeč hodinky překreslí ostře */
+.moving .watch, .moving .part { will-change: transform; }
 .part img { width: 100%; height: 100%; display: block; -webkit-user-drag: none; }
 .part[data-part="bezel"] img { transition: filter .9s cubic-bezier(.2,.7,.2,1); }
 .movement, .crystal { inset: auto; left: 44.3%; top: 48.7%; translate: -50% -50%; border-radius: 50%; }
@@ -252,34 +254,54 @@ main { z-index: 2; }
 .labels { z-index: 3; }
 .intro { transform-style: preserve-3d; }
 
-/* ---------- Video v úvodu ---------- */
-.hero-media { position: absolute; inset: 0; will-change: opacity, transform; }
-.hero-video { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(.85) brightness(.8) contrast(1.05); transform: scale(1.08); }
-.hero-media::after { content: ""; position: absolute; inset: 0;
-  background: radial-gradient(ellipse at 60% 50%, rgba(7,8,11,.05), rgba(7,8,11,.6) 80%), linear-gradient(to bottom, rgba(7,8,11,.1) 60%, var(--bg) 100%); }
-.hero h1, .hero .lead { text-shadow: 0 2px 30px rgba(0,0,0,.6); }
+/* ---------- Filmové pruhy a hloubka ostrosti u detailů ---------- */
+.bars i { position: fixed; left: 0; right: 0; height: 9vh; background: #000; z-index: 40; pointer-events: none;
+  transform: scaleY(0); transition: transform 1.1s cubic-bezier(.7,0,.2,1); }
+.bars i:first-child { top: 0; transform-origin: top; }
+.bars i:last-child { bottom: 0; transform-origin: bottom; }
+.cine .bars i { transform: scaleY(1); }
+.backdrop { transition: filter 1.2s ease, opacity 1.2s ease; }
+.cine .backdrop { filter: blur(6px); opacity: .6; }
+.cine .orbit { opacity: 0 !important; }
+.cine .nav { opacity: 0; pointer-events: none; }
+.nav { transition: opacity .6s ease; }
 
-/* ---------- Na ruce: lidé s hodinkami ---------- */
-.wrist { position: relative; z-index: 3; height: 420vh; background: var(--bg); }
-.wrist::before { content: ""; position: absolute; left: 0; right: 0; top: -30vh; height: 30vh; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
-.wrist-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
-.wrist-head { padding: 0 max(16px, 6vw); margin-bottom: 3vh; }
-.wrist-head h2 { margin-bottom: 0; }
-.wrist-track { display: flex; gap: 3vw; padding: 0 max(16px, 6vw); width: max-content; will-change: transform; }
-.shot { margin: 0; width: 46vw; flex: none; }
-.shot:nth-child(even) { margin-top: 8vh; }
-.shot-frame { position: relative; height: 58vh; overflow: hidden; border-radius: 18px; background: #111; clip-path: inset(0 round 18px); }
-.shot-frame img { position: absolute; inset: -6% -14%; width: 128%; height: 112%; object-fit: cover; will-change: transform; }
-.shot figcaption { margin-top: 12px; color: var(--muted); font-size: .95rem; }
-.shot figcaption b { color: var(--fg); font-family: "Space Grotesk", sans-serif; font-weight: 500; margin-right: 6px; }
+/* Karty s textem se odkrývají maskou */
+.js .glass-card { clip-path: inset(100% 0 0 0 round 18px); transition: clip-path 1.3s cubic-bezier(.7,0,.2,1); }
+.js .glass-card.in { clip-path: inset(0 0 0 0 round 18px); }
+@media (prefers-reduced-motion: reduce) { .js .glass-card { clip-path: none; transition: none; } }
+
+/* ---------- Na ruce: filmové scény s našimi hodinkami ---------- */
+.wrist { position: relative; z-index: 3; height: 520vh; }
+.wrist-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.scene { position: absolute; inset: 0; overflow: hidden; clip-path: circle(0 at 50% 50%); }
+.plate { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.wide .plate { -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%); mask-image: linear-gradient(90deg, transparent, #000 45%); }
+.wide .scene-shade { background: linear-gradient(to top, rgba(5,6,8,.5), transparent 35%); }
+.scene { background: var(--bg); }
+.plate .ph { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.plate .kh { position: absolute; height: auto; transform-origin: 43.7% 50%;
+  transform: translate(-43.7%, -50%) rotate(var(--rot)) scale(1, var(--sy));
+  filter: brightness(var(--b)) drop-shadow(0 .6vmin 1vmin rgba(0,0,0,.45)); }
+.scene-shade { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(5,6,8,.78), rgba(5,6,8,.25) 45%, transparent 70%), linear-gradient(to top, rgba(5,6,8,.6), transparent 40%); }
+.scene-text { position: absolute; left: max(16px, 6vw); bottom: 12vh; max-width: 30rem; }
+.scene-text h2 { font-size: clamp(2.4rem, 6vw, 5.2rem); margin: .15em 0 .3em; }
+.scene-sub { color: rgba(242,239,232,.8); margin: 0; opacity: 0; transform: translateY(16px); transition: opacity .9s ease .35s, transform .9s cubic-bezier(.2,.7,.2,1) .35s; }
+.scene .eyebrow { opacity: 0; transition: opacity .8s ease; }
+.scene.on .scene-sub, .scene.on .eyebrow { opacity: 1; transform: none; }
+.wrist-count { position: absolute; right: max(16px, 6vw); bottom: 12vh; font: 500 .85rem/1 "Space Grotesk", sans-serif; letter-spacing: .2em; color: var(--muted); opacity: 0; transition: opacity .6s; }
+.wrist-count span { color: var(--fg); }
+.wrist.live .wrist-count { opacity: 1; }
 @media (max-width: 760px) {
-  .shot { width: 78vw; }
-  .shot-frame { height: 52vh; }
-  .shot:nth-child(even) { margin-top: 4vh; }
+  .scene-shade { background: linear-gradient(to top, rgba(5,6,8,.85), rgba(5,6,8,.3) 45%, transparent 65%); }
+  .scene-text { bottom: 8vh; right: 16px; }
+  .wrist-count { top: 84px; bottom: auto; }
 }
-/* Bez animací: fotky pod sebou */
+/* Bez animací: scény pod sebou jako obyčejné fotky */
 .noanim .wrist, .reduce .wrist { height: auto; }
-.noanim .wrist-sticky, .reduce .wrist-sticky { position: static; height: auto; padding: 12vh 0; }
-.noanim .wrist-track, .reduce .wrist-track { width: auto; flex-wrap: wrap; }
-.noanim .shot, .reduce .shot { width: min(100%, 36rem); margin-top: 0; }
-.noanim .shot-frame img, .reduce .shot-frame img { inset: 0; width: 100%; height: 100%; }
+.noanim .wrist-sticky, .reduce .wrist-sticky { position: static; height: auto; overflow: visible; }
+.noanim .scene, .reduce .scene { position: relative; inset: auto; clip-path: none; height: auto; }
+.noanim .plate, .reduce .plate { position: relative; width: 100%; transform: none !important; }
+.noanim .scene .eyebrow, .reduce .scene .eyebrow, .noanim .scene-sub, .reduce .scene-sub { opacity: 1; transform: none; }
+.noanim .wrist-count, .reduce .wrist-count { display: none; }
