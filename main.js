@@ -160,22 +160,76 @@ Promise.all([...watch.querySelectorAll('img')].map((img) => (img.decode ? img.de
   }
 })();
 
-// Barvy lunety (filtr na vrstvě lunety)
-const bezelFilters = {
-  green: 'none',
-  black: 'saturate(0) brightness(.62) contrast(1.15)',
-  blue: 'hue-rotate(78deg) saturate(1.25) brightness(.95)',
-  red: 'hue-rotate(-152deg) saturate(1.1) brightness(.8)',
+/* ---------- Konfigurátor: luneta, ciferník, kov ---------- */
+const CFG = {
+  bezel: {
+    green: 'none',
+    black: 'saturate(0) brightness(.62) contrast(1.15)',
+    blue: 'hue-rotate(78deg) saturate(1.25) brightness(.95)',
+    red: 'hue-rotate(-152deg) saturate(1.1) brightness(.8)',
+  },
+  // ciferník je černý, proto barvu „přisvítíme“ vrstvou v režimu screen
+  dial: { black: 'transparent', blue: '#16337e', green: '#0f4a29', grey: '#41464d' },
+  metal: {
+    steel: 'none',
+    black: 'saturate(0) brightness(.42) contrast(1.35)',
+    gold: 'sepia(.85) saturate(2.1) hue-rotate(-8deg) brightness(.97) contrast(1.05)',
+  },
 };
-document.querySelectorAll('.swatch').forEach((btn) => {
+const BASE_PRICE = 24900;
+const choice = { bezel: 'green', dial: 'black', metal: 'steel' };
+const fmt = (n) => n.toLocaleString('cs-CZ').replace(/\u00a0/g, ' ') + ' Kč';
+function priceNow() {
+  return BASE_PRICE + [...document.querySelectorAll('.swatch[aria-pressed="true"]')].reduce((a, b) => a + (+b.dataset.price || 0), 0);
+}
+function applyConfig(group) {
+  P.bezel.querySelector('img').style.filter = CFG.bezel[choice.bezel];
+  document.getElementById('dial-tint').style.setProperty('--dial', CFG.dial[choice.dial]);
+  ['case', 'ring', 'crown', 'strapTop', 'strapBottom'].forEach((k) => {
+    const img = P[k].querySelector('img');
+    img.classList.add('metal-img');
+    img.style.filter = CFG.metal[choice.metal];
+  });
+  document.getElementById('cfg-price').textContent = fmt(priceNow());
+  if (window.gsap && !reduceMotion) {
+    if (group === 'bezel') gsap.fromTo(P.bezel, { rotation: 0 }, { rotation: -30, duration: 0.5, ease: 'power2.out', yoyo: true, repeat: 1, transformOrigin: '44.3% 48.7%' });
+    if (group === 'dial') gsap.fromTo('#sweep', { backgroundPosition: '120% 0' }, { backgroundPosition: '-120% 0', duration: 0.9, ease: 'power2.inOut' });
+    gsap.fromTo('#cfg-price', { y: -6, opacity: 0.4 }, { y: 0, opacity: 1, duration: 0.4, ease: 'power2.out' });
+  }
+}
+document.querySelectorAll('.swatch[data-group]').forEach((btn) => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.swatch').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-    P.bezel.querySelector('img').style.filter = bezelFilters[btn.dataset.bezel];
-    if (window.gsap && !reduceMotion) {
-      gsap.fromTo(P.bezel, { rotation: 0 }, { rotation: -30, duration: 0.5, ease: 'power2.out', yoyo: true, repeat: 1, transformOrigin: '44.3% 48.7%' });
-    }
+    const g = btn.dataset.group;
+    document.querySelectorAll(`.swatch[data-group="${g}"]`).forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    choice[g] = btn.dataset.v;
+    applyConfig(g);
   });
 });
+
+// Rezervace: jen ukázkové okno, nic se neposílá
+(() => {
+  const modal = document.getElementById('modal');
+  const sum = document.getElementById('modal-sum');
+  let lastFocus;
+  const close = () => { modal.hidden = true; if (lastFocus) lastFocus.focus(); };
+  document.getElementById('reserve').addEventListener('click', (e) => {
+    lastFocus = e.currentTarget;
+    const label = (g) => document.querySelector(`.swatch[data-group="${g}"][aria-pressed="true"]`).dataset.label;
+    sum.innerHTML = '';
+    [['Luneta', label('bezel')], ['Ciferník', label('dial')], ['Kov', label('metal')], ['Cena', fmt(priceNow())]].forEach(([k, v]) => {
+      const row = document.createElement('div');
+      row.innerHTML = '<dt></dt><dd></dd>';
+      row.firstChild.textContent = k; row.lastChild.textContent = v;
+      sum.append(row);
+    });
+    modal.hidden = false;
+    document.getElementById('modal-ok').focus();
+  });
+  document.getElementById('modal-close').addEventListener('click', close);
+  document.getElementById('modal-ok').addEventListener('click', close);
+  modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) close(); });
+})();
 
 // Popisky součástek
 const LABELS = {
@@ -344,6 +398,31 @@ function start() {
   const progressEl = document.getElementById('progress');
   const depthBar = document.getElementById('depth-bar');
   const depthVal = document.getElementById('depth-value');
+  const depthZone = document.getElementById('depth-zone');
+  const rootStyle = document.documentElement.style;
+  // barva vody podle hloubky: tyrkysová u hladiny, pak modrá, nakonec skoro černá
+  const WATER = [
+    [0, [29, 106, 116], [10, 42, 51]],
+    [0.25, [14, 62, 82], [6, 26, 38]],
+    [0.6, [7, 28, 46], [3, 11, 20]],
+    [1, [3, 6, 10], [0, 0, 0]],
+  ];
+  const ZONES = [[0, 'Hladina'], [12, 'Světlá zóna'], [80, 'Světlo slábne'], [160, 'Soumračná zóna'], [240, 'Temná hloubka'], [295, 'Dno · 300 m']];
+  const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  let lastZone = '', lastM = -1;
+  function setDepth(p) {
+    let i = 0;
+    while (i < WATER.length - 2 && p > WATER[i + 1][0]) i++;
+    const [p0, a0, b0] = WATER[i], [p1, a1, b1] = WATER[i + 1];
+    const t = Math.min(1, Math.max(0, (p - p0) / (p1 - p0)));
+    rootStyle.setProperty('--w1', `rgb(${mix(a0, a1, t)})`);
+    rootStyle.setProperty('--w2', `rgb(${mix(b0, b1, t)})`);
+    rootStyle.setProperty('--rays', String(Math.max(0, 1 - p * 4)));
+    const m = Math.round(p * 300);
+    if (m !== lastM) { depthVal.textContent = m; lastM = m; }
+    const z = ZONES.filter(([d]) => m >= d).pop()[1];
+    if (z !== lastZone) { depthZone.textContent = z; lastZone = z; }
+  }
   let target = 0, current = 0, moving = false, stillFor = 0;
   ScrollTrigger.create({
     start: 0, end: 'max',
@@ -368,7 +447,7 @@ function start() {
     tilt.style.transform = `rotateY(${tx * 7}deg) rotateX(${-ty * 6}deg)`;
     progressEl.style.width = (target * 100).toFixed(2) + '%';
     depthBar.style.transform = `scaleY(${current})`;
-    depthVal.textContent = Math.round(current * 300) + ' m';
+    setDepth(current);
     updateLabels();
   });
 

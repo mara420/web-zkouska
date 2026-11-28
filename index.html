@@ -15,11 +15,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/p-dial.webp">
   <link rel="preload" as="image" href="assets/p-bezel.webp">
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-  <script src="main.js?v=9" defer></script>
+  <script src="main.js?v=10" defer></script>
 </head>
 <body>
   <div class="loader" id="loader" aria-hidden="true">
@@ -47,6 +47,7 @@
 
   <!-- Pozadí: světlo, bublinky a velký nápis, který se posouvá -->
   <div class="backdrop" aria-hidden="true">
+    <div class="rays"></div>
     <div class="glow"></div>
     <div class="bigword"><span>ABYSS 300 ✦ ABYSS 300 ✦ ABYSS 300 ✦&nbsp;</span></div>
     <div class="bubbles" id="bubbles"></div>
@@ -92,7 +93,7 @@
           </svg>
           <i class="anchor" style="left:22%;top:72%"></i>
         </div>
-        <div class="part" data-part="dial"><img src="assets/p-dial.webp" alt="" width="1600" height="1716"><i class="anchor" style="left:58%;top:58%"></i></div>
+        <div class="part" data-part="dial"><img src="assets/p-dial.webp" alt="" width="1600" height="1716"><span class="dial-tint" id="dial-tint"></span><i class="anchor" style="left:58%;top:58%"></i></div>
         <div class="part" data-part="ring"><img src="assets/p-ring.webp" alt="" width="1600" height="1716"><i class="anchor" style="left:63%;top:30%"></i></div>
         <div class="part" data-part="bezel" id="bezel"><img src="assets/p-bezel.webp" alt="" width="1600" height="1716"><i class="anchor" style="left:17%;top:70%"></i></div>
         <div class="part" data-part="crown"><img src="assets/p-crown.webp" alt="" width="1600" height="1716"><i class="anchor" style="left:93%;top:48.7%"></i></div>
@@ -105,7 +106,12 @@
   <img class="static-watch" src="assets/kairo-abyss.webp" alt="Potápěčské hodinky KAIRO Abyss 300 se zelenou keramickou lunetou, černým ciferníkem a ocelovým náramkem" width="1600" height="1716">
 
   <div class="labels" id="labels" aria-hidden="true"></div>
-  <div class="depth" aria-hidden="true"><span class="depth-track"><span id="depth-bar"></span></span><span id="depth-value">0 m</span></div>
+  <div class="depth" aria-hidden="true">
+    <span class="depth-label">Hloubka</span>
+    <span class="depth-value"><b id="depth-value">0</b><small>m</small></span>
+    <span class="depth-track"><span id="depth-bar"></span><i style="--p:0">0</i><i style="--p:.333">100</i><i style="--p:.667">200</i><i style="--p:1">300</i></span>
+    <span class="depth-zone" id="depth-zone">Hladina</span>
+  </div>
 
   <main id="obsah">
     <section class="hero" id="top" data-key="hero" data-time="06:12" data-line="Hladina je klidná. Den začíná.">
@@ -226,16 +232,40 @@
       </div>
     </section>
 
-    <section class="panel left" id="barvy" data-key="colors" data-time="22:15" data-line="Každá hloubka má svou barvu.">
-      <div class="card glass-card">
-        <p class="eyebrow reveal">22:15 · Kapitola 05 · Barvy</p>
-        <h2 class="reveal">Čtyři lunety.<br>Jeden charakter.</h2>
-        <p class="reveal">Vyzkoušejte si je přímo na hodinkách.</p>
-        <div class="swatches reveal" role="group" aria-label="Barva lunety">
-          <button class="swatch" data-bezel="green" style="--c:#0e6b38" aria-pressed="true">Zelená</button>
-          <button class="swatch" data-bezel="black" style="--c:#16181b" aria-pressed="false">Černá</button>
-          <button class="swatch" data-bezel="blue" style="--c:#1a3f8f" aria-pressed="false">Modrá</button>
-          <button class="swatch" data-bezel="red" style="--c:#7d1b2a" aria-pressed="false">Vínová</button>
+    <section class="panel left" id="barvy" data-key="colors" data-time="22:15" data-line="Každá hloubka má svou barvu. Poskládejte si tu svoji.">
+      <div class="card glass-card config">
+        <p class="eyebrow reveal">22:15 · Kapitola 05 · Konfigurátor</p>
+        <h2 class="reveal">Poskládejte<br>si svoje.</h2>
+        <p class="reveal">Luneta, ciferník a kov. Změny vidíte hned na hodinkách.</p>
+        <div class="opt reveal" role="group" aria-label="Luneta">
+          <span class="opt-name">Luneta</span>
+          <div class="swatches">
+            <button class="swatch" data-group="bezel" data-v="green" data-label="Zelená" data-price="0" style="--c:#0e6b38" aria-pressed="true">Zelená</button>
+            <button class="swatch" data-group="bezel" data-v="black" data-label="Černá" data-price="0" style="--c:#16181b" aria-pressed="false">Černá</button>
+            <button class="swatch" data-group="bezel" data-v="blue" data-label="Modrá" data-price="0" style="--c:#1a3f8f" aria-pressed="false">Modrá</button>
+            <button class="swatch" data-group="bezel" data-v="red" data-label="Vínová" data-price="900" style="--c:#7d1b2a" aria-pressed="false">Vínová</button>
+          </div>
+        </div>
+        <div class="opt reveal" role="group" aria-label="Ciferník">
+          <span class="opt-name">Ciferník</span>
+          <div class="swatches">
+            <button class="swatch" data-group="dial" data-v="black" data-label="Černý" data-price="0" style="--c:#0b0c0e" aria-pressed="true">Černý</button>
+            <button class="swatch" data-group="dial" data-v="blue" data-label="Půlnoční modrý" data-price="1200" style="--c:#1b3c8c" aria-pressed="false">Modrý</button>
+            <button class="swatch" data-group="dial" data-v="green" data-label="Lesní zelený" data-price="1200" style="--c:#145a34" aria-pressed="false">Zelený</button>
+            <button class="swatch" data-group="dial" data-v="grey" data-label="Meteoritově šedý" data-price="1800" style="--c:#5a6068" aria-pressed="false">Šedý</button>
+          </div>
+        </div>
+        <div class="opt reveal" role="group" aria-label="Kov pouzdra a náramku">
+          <span class="opt-name">Kov</span>
+          <div class="swatches">
+            <button class="swatch" data-group="metal" data-v="steel" data-label="Ocel" data-price="0" style="--c:linear-gradient(135deg,#f2f4f6,#8e959c)" aria-pressed="true">Ocel</button>
+            <button class="swatch" data-group="metal" data-v="black" data-label="Černá DLC" data-price="3500" style="--c:linear-gradient(135deg,#55595e,#121314)" aria-pressed="false">Černá</button>
+            <button class="swatch" data-group="metal" data-v="gold" data-label="Ocel a zlato" data-price="9900" style="--c:linear-gradient(135deg,#f6dc95,#a57a2c)" aria-pressed="false">Zlatá</button>
+          </div>
+        </div>
+        <div class="config-foot reveal">
+          <div><small>Vaše Abyss 300</small><strong id="cfg-price">24 900 Kč</strong></div>
+          <button class="btn" id="reserve" type="button">Rezervovat</button>
         </div>
       </div>
     </section>
@@ -264,6 +294,17 @@
       <p class="note" id="order-note" role="status"></p>
     </section>
   </main>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-box glass-card in">
+      <button class="modal-x" id="modal-close" type="button" aria-label="Zavřít">×</button>
+      <p class="eyebrow">Rezervace</p>
+      <h3 id="modal-title">Vaše KAIRO Abyss 300</h3>
+      <dl class="specs" id="modal-sum"></dl>
+      <p class="modal-note">Tohle je ukázkový web. Nic se neplatí a žádné údaje se nikam neposílají. Ve skutečném obchodě by tady pokračovala objednávka.</p>
+      <button class="btn" id="modal-ok" type="button">Rozumím</button>
+    </div>
+  </div>
 
   <footer class="footer">
     <p>KAIRO je fiktivní značka. Ukázkový web, žádné skutečné objednávky.</p>
