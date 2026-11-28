@@ -454,8 +454,8 @@ function setupScenes() {
     });
     // konec: scéna zmizí a vrátí se plovoucí hodinky
     const last = geo[N - 1];
-    tl2.to(last.el, { opacity: 0, duration: 0.25, ease: 'none' }, N - 0.25);
-    tl2.fromTo(intro, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: 'none', immediateRender: false }, N - 0.25);
+    tl2.to(last.el, { opacity: 0, duration: 0.3, ease: 'none' }, N - 0.45);
+    tl2.fromTo(intro, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'none', immediateRender: false }, N - 0.45);
   }
   build();
   let rt;
