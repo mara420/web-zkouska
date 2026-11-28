@@ -190,6 +190,10 @@ function applyConfig(group) {
     img.classList.add('metal-img');
     img.style.filter = CFG.metal[choice.metal];
   });
+  const mf = CFG.metal[choice.metal] === 'none' ? '' : CFG.metal[choice.metal];
+  document.querySelectorAll('.back-inner img').forEach((img) => { img.style.filter = `${mf} brightness(.82) contrast(1.05)`; });
+  document.querySelector('.caseback').style.filter = `${mf} drop-shadow(0 0 2px rgba(0,0,0,.6))`;
+  syncLens();
   document.getElementById('cfg-price').textContent = fmt(priceNow());
   if (window.gsap && !reduceMotion) {
     if (group === 'bezel') gsap.fromTo(P.bezel, { rotation: 0 }, { rotation: -30, duration: 0.5, ease: 'power2.out', yoyo: true, repeat: 1, transformOrigin: '44.3% 48.7%' });
@@ -230,6 +234,50 @@ document.querySelectorAll('.swatch[data-group]').forEach((btn) => {
   modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) close(); });
 })();
+
+/* ---------- Lupa: ostrý výřez z plného rozlišení fotky ---------- */
+const lens = document.getElementById('lens');
+const lensContent = document.getElementById('lens-content');
+const lensCap = document.getElementById('lens-cap');
+const LENS_PARTS = ['strapTop', 'strapBottom', 'case', 'dial', 'ring', 'bezel', 'crown'];
+const lensClones = LENS_PARTS.map((k) => {
+  const src = P[k].querySelector('img');
+  const img = src.cloneNode();
+  img.removeAttribute('class');
+  lensContent.append(img);
+  if (k === 'dial') { const t = document.createElement('span'); t.className = 'dial-tint'; t.id = 'lens-tint'; lensContent.append(t); }
+  return { src, img };
+});
+function syncLens() {
+  lensClones.forEach(({ src, img }) => { img.style.filter = src.style.filter; });
+  const t = document.getElementById('lens-tint');
+  if (t) t.style.setProperty('--dial', document.getElementById('dial-tint').style.getPropertyValue('--dial'));
+}
+const LENS = {
+  bezel: { fx: 0.24, fy: 0.36, rot: 3, cap: '<b>Luneta</b>Keramika, 120 cvaknutí, jen jedním směrem' },
+  dial: { fx: 0.5, fy: 0.5, rot: 0, cap: '<b>Ciferník</b>Svítící indexy a datum pod lupou' },
+  crown: { fx: 0.86, fy: 0.49, rot: -4, cap: '<b>Korunka</b>Šroubovací, trojité těsnění' },
+  bracelet: { fx: 0.45, fy: 0.86, rot: 0, cap: '<b>Náramek</b>Ocel 904L, kartáčovaná a leštěná' },
+};
+function showLens(key, sideX) {
+  const L = LENS[key];
+  if (!L) { lens.classList.remove('on'); lensCap.classList.remove('on'); return; }
+  const tr = document.getElementById('tilt').getBoundingClientRect();
+  const ww = document.getElementById('watch').offsetWidth;
+  const mobile = innerWidth < 760;
+  const D = Math.round(Math.min(mobile ? innerWidth * 0.62 : innerHeight * 0.5, 420));
+  // obsah lupy v plném rozlišení (max. 1809 px), cca 2,3× víc než hodinky na obrazovce
+  const W = Math.min(1809, ww * 1.12 * 2.3), H = W * 1940 / 1809;
+  const cx = tr.left + tr.width / 2 + sideX, cy = tr.top + tr.height / 2;
+  lens.style.setProperty('--d', D + 'px');
+  lens.style.left = cx + 'px'; lens.style.top = cy + 'px';
+  lensContent.style.width = W + 'px'; lensContent.style.height = H + 'px';
+  lensContent.style.transformOrigin = `${L.fx * W}px ${L.fy * H}px`;
+  lensContent.style.transform = `translate(${D / 2 - L.fx * W}px, ${D / 2 - L.fy * H}px) rotate(${L.rot}deg)`;
+  lensCap.innerHTML = L.cap;
+  lensCap.style.left = cx + 'px'; lensCap.style.top = (cy + D / 2 + 14) + 'px';
+  lens.classList.add('on'); lensCap.classList.add('on');
+}
 
 // Popisky součástek
 const LABELS = {
@@ -306,16 +354,17 @@ function start() {
   const KEYS = {
     hero: { ...base, scale: S(0.92, 0.9), rotation: -8, xPercent: 5.7 + S(22, 0) },
     manifest: { ...base, scale: S(0.78, 0.7), rotation: 6, rotationY: -16, xPercent: 5.7 + S(-22, 0) },
-    bezel: { ...base, ...focus(0.24, 0.36, S(1.55, 1.35)), ...side(-0.17), rotation: 3 },
-    dial: { ...base, ...focus(0.48, 0.52, S(1.7, 1.45)), ...side(0.17), rotation: 0 },
-    crown: { ...base, ...focus(0.84, 0.49, S(1.85, 1.5)), ...side(0.16), rotation: -4 },
-    bracelet: { ...base, ...focus(0.45, 0.8, S(1.5, 1.3)), ...side(-0.17), rotation: 0 },
+    // u detailů už hodinky skoro nezvětšujeme (zůstanou ostré), přiblížení dělá lupa
+    bezel: { ...base, ...focus(0.24, 0.36, S(1.12, 1.05)), ...side(-0.17), rotation: 3 },
+    dial: { ...base, ...focus(0.48, 0.52, S(1.12, 1.05)), ...side(0.17), rotation: 0 },
+    crown: { ...base, ...focus(0.84, 0.49, S(1.12, 1.05)), ...side(0.16), rotation: -4 },
+    bracelet: { ...base, ...focus(0.45, 0.8, S(1.12, 1.05)), ...side(-0.17), rotation: 0 },
     wrist: { ...base, scale: S(0.8, 0.78), rotation: 8 },
     explode: { ...base, scale: S(0.64, 0.62), rotationX: 54, rotation: -30, xPercent: 5.7 + S(10, 0), yPercent: 1.3 + S(20, 30) },
-    colors: { ...base, scale: S(0.82, 0.72), rotation: 356, xPercent: 5.7 + S(20, 0) },
-    specs: { ...base, scale: S(0.74, 0.66), rotation: 370, rotationY: 14, xPercent: 5.7 + S(-20, 0) },
-    cta: { ...base, scale: S(0.5, 0.46), yPercent: 1.3 + S(-22, -8), rotation: 360 },
-    // (po rozkladu se hodinky otočily o 360°, proto +360 u dalších sekcí)
+    colors: { ...base, scale: S(0.82, 0.72), rotation: -4, rotationY: 360, xPercent: 5.7 + S(20, 0) },
+    specs: { ...base, scale: S(0.74, 0.66), rotation: 10, rotationY: 374, xPercent: 5.7 + S(-20, 0) },
+    cta: { ...base, scale: S(0.5, 0.46), yPercent: 1.3 + S(-22, -8), rotation: 0, rotationY: 360 },
+    // (po rozkladu se hodinky otočily o 360° kolem svislé osy, proto rotationY +360 u dalších sekcí)
   };
   // Rozložení: posun vrstev do hloubky (z) a do stran
   const EXPLODED = {
@@ -327,13 +376,14 @@ function start() {
     ring: { z: 320 },
     bezel: { z: 420 },
     crown: { xPercent: 30, z: 60 },
+    back: { z: -160 },
     crystal: { z: 530, opacity: 1 },
   };
   if (mobile) Object.values(EXPLODED).forEach((v) => { v.z *= 0.45; });
   const ASSEMBLED = {
     strapTop: { yPercent: 0, z: 0 }, strapBottom: { yPercent: 0, z: 0 }, case: { z: 0 },
     movement: { z: 0, opacity: 0 }, dial: { z: 0 }, ring: { z: 0 }, bezel: { z: 0 },
-    crown: { xPercent: 0, z: 0 }, crystal: { z: 0, opacity: 0 },
+    crown: { xPercent: 0, z: 0 }, crystal: { z: 0, opacity: 0 }, back: { z: -14 },
   };
 
   const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' }, paused: true });
@@ -362,10 +412,13 @@ function start() {
         tl.fromTo('#sweep', { opacity: 1 }, { opacity: 0, duration: (tFull - t) * 0.3, immediateRender: false }, t);
         Object.entries(EXPLODED).forEach(([k, v]) => tl.fromTo(P[k], { ...ASSEMBLED[k] }, { ...v, duration: tFull - t, ease: 'power3.inOut', immediateRender: false }, t));
         tl.fromTo(lab, { v: 0 }, { v: 1, immediateRender: false, duration: (tFull - t) * 0.4, onUpdate: () => { labelsOn = lab.v; } }, t + (tFull - t) * 0.6);
-        // rozložené hodinky se otočí dokola o 360° (jako na otočném stolku)
-        KEYS.explodeEnd = { ...KEYS.explode, rotation: -30 + 360, rotationX: 48 };
-        tl.fromTo(watch, { ...KEYS.explode }, { ...KEYS.explodeEnd, duration: tHold - tFull, ease: 'none', immediateRender: false }, tFull);
-        tl.fromTo(lab, { v: 1 }, { v: 0, immediateRender: false, duration: (tHold - tFull) * 0.15, onUpdate: () => { labelsOn = lab.v; } }, tHold - (tHold - tFull) * 0.1);
+        // rozložené hodinky se postaví a otočí o 360° kolem své svislé osy (uvidíte i záda)
+        const tSpin = at(sec, h * 1.35);
+        KEYS.explodeUp = { ...KEYS.explode, rotationX: 8, rotation: 0, rotationY: 0, yPercent: 1.3 + S(4, 14), xPercent: 5.7 + S(14, 0) };
+        KEYS.explodeEnd = { ...KEYS.explodeUp, rotationY: 360 };
+        tl.fromTo(lab, { v: 1 }, { v: 0, immediateRender: false, duration: (tSpin - tFull) * 0.5, onUpdate: () => { labelsOn = lab.v; } }, tFull);
+        tl.fromTo(watch, { ...KEYS.explode }, { ...KEYS.explodeUp, duration: tSpin - tFull, ease: 'power2.inOut', immediateRender: false }, tFull);
+        tl.fromTo(watch, { ...KEYS.explodeUp }, { ...KEYS.explodeEnd, duration: tHold - tSpin, ease: 'sine.inOut', immediateRender: false }, tSpin);
         prevT = tHold;
         prevKey = 'explodeEnd';
         return;
@@ -389,7 +442,13 @@ function start() {
   // Detaily: filmové pruhy nahoře a dole, rozostřené pozadí
   document.querySelectorAll('.detail').forEach((sec) => ScrollTrigger.create({
     trigger: sec, start: 'top 45%', end: 'bottom 55%',
-    onToggle: (self) => html.classList.toggle('cine', self.isActive),
+    onToggle: (self) => {
+      sec.classList.toggle('cine-on', self.isActive);
+      const any = !!document.querySelector('.detail.cine-on');
+      html.classList.toggle('cine', any);
+      if (self.isActive) showLens(sec.dataset.key, mobile ? 0 : (KEYS[sec.dataset.key].x || 0));
+      else if (!any) showLens(null);
+    },
   }));
 
   setupScenes();

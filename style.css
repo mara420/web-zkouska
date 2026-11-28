@@ -361,3 +361,33 @@ main { z-index: 2; }
 .modal-note { color: var(--muted); font-size: .88rem; font-weight: 300; }
 .modal-x { position: absolute; right: 12px; top: 10px; background: none; border: 0; color: var(--fg); font-size: 1.6rem; cursor: pointer; line-height: 1; }
 button.btn { border: 0; cursor: pointer; font-size: 1rem; }
+
+/* ---------- Zadní strana (vidět při otočce kolem osy) ---------- */
+.part, .sweep { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.part.back { transform-style: preserve-3d; -webkit-backface-visibility: visible; backface-visibility: visible; }
+.back-inner { position: absolute; inset: 0; transform-origin: 44.3% 48.7%; transform: rotateY(180deg);
+  -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.back-inner img { position: absolute; inset: 0; width: 100%; height: 100%; filter: brightness(.82) contrast(1.05); }
+.back-inner img.metal-tint { filter: var(--metal-f) brightness(.82); }
+.caseback { position: absolute; left: 44.3%; top: 48.7%; width: 64%; translate: -50% -50%; filter: drop-shadow(0 0 2px rgba(0,0,0,.6)); }
+.cb-rotor { transform-origin: 0 0; animation: cbspin 9s cubic-bezier(.5,0,.5,1) infinite alternate; }
+@keyframes cbspin { to { transform: rotate(160deg); } }
+@media (prefers-reduced-motion: reduce) { .cb-rotor { animation: none; } }
+
+/* ---------- Lupa u detailů: ostrý výřez místo zvětšování celé fotky ---------- */
+.lens { position: absolute; left: 0; top: 0; width: var(--d, 380px); height: var(--d, 380px); translate: -50% -50%;
+  border-radius: 50%; overflow: hidden; pointer-events: none; z-index: 2;
+  clip-path: circle(0% at 50% 50%); opacity: 0; transform: scale(.85);
+  transition: clip-path 1s cubic-bezier(.7,0,.2,1), opacity .5s ease, transform 1.1s cubic-bezier(.2,.7,.2,1);
+  box-shadow: 0 30px 80px rgba(0,0,0,.6); background: #050608; }
+.lens.on { clip-path: circle(50% at 50% 50%); opacity: 1; transform: none; }
+.lens::after { content: ""; position: absolute; inset: 0; border-radius: 50%;
+  box-shadow: inset 0 0 0 3px rgba(230,240,245,.55), inset 0 0 0 9px rgba(20,24,28,.85), inset 0 0 0 10px rgba(255,255,255,.18), inset 0 0 50px rgba(0,0,0,.65); }
+.lens-content { position: absolute; left: 0; top: 0; transition: transform 1.4s cubic-bezier(.2,.7,.2,1); }
+.lens-content > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lens-glare { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 24%, rgba(255,255,255,.22), transparent 38%); }
+.lens-cap { position: absolute; left: 0; top: 0; translate: -50% 0; margin: 0; white-space: nowrap; pointer-events: none; z-index: 2;
+  font: 300 .9rem/1.3 Inter, sans-serif; color: rgba(242,239,232,.85); opacity: 0; transition: opacity .6s ease .5s; }
+.lens-cap b { font: 500 .7rem/1 "Space Grotesk", sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); margin-right: 10px; }
+.lens-cap.on { opacity: 1; }
+.noanim .lens, .reduce .lens, .noanim .lens-cap, .reduce .lens-cap { display: none; }
