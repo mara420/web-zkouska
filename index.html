@@ -8,7 +8,7 @@
   <meta property="og:title" content="KAIRO Meridian 01">
   <meta property="og:description" content="Mechanické hodinky, které nepípají. Titan, safír, 72 hodin rezervy.">
   <meta name="theme-color" content="#07080b">
-  <script>document.documentElement.classList.add("js")</script>
+  <script>document.documentElement.classList.add("js","loading")</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -21,8 +21,15 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
 </head>
 <body>
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader-top"><span>KAIRO</span><span>Meridian 01</span></div>
+    <div class="loader-count"><span id="loader-count">0</span><small>%</small></div>
+    <div class="loader-bar"><span id="loader-bar"></span></div>
+  </div>
+  <div class="cursor" aria-hidden="true"><span class="cursor-ring"></span><span class="cursor-dot"></span></div>
   <a class="skip" href="#obsah">Přeskočit na obsah</a>
   <div class="progress" aria-hidden="true"><span id="progress"></span></div>
 
@@ -39,6 +46,8 @@
 
   <canvas id="scene" role="img" aria-label="3D model hodinek KAIRO Meridian 01 s titanovým pouzdrem, tmavým ciferníkem a oranžovou vteřinovou ručkou. Ručky ukazují skutečný čas."></canvas>
   <p class="nogl" id="nogl" hidden>Váš prohlížeč nepodporuje 3D (WebGL). Obsah stránky si ale přečtete normálně.</p>
+
+  <div class="labels" id="labels" aria-hidden="true"></div>
 
   <main id="obsah">
     <section class="hero" id="top">
@@ -75,6 +84,30 @@
       </div>
     </section>
 
+    <section class="panel left detail" id="detaily">
+      <div class="card glass-card">
+        <p class="eyebrow reveal">Detail 01 · Korunka</p>
+        <h2 class="reveal">Korunka, kterou<br>najdete poslepu.</h2>
+        <p class="reveal">24 drážek, šroubovací závit a těsnění, které vydrží 100 metrů pod hladinou.</p>
+      </div>
+    </section>
+
+    <section class="panel right detail">
+      <div class="card glass-card">
+        <p class="eyebrow reveal">Detail 02 · Ciferník</p>
+        <h2 class="reveal">Ručky, které<br>svítí i ve tmě.</h2>
+        <p class="reveal">Leštěné hrany, luminiscenční výplň a vteřinová ručka, která neposkakuje, ale plyne.</p>
+      </div>
+    </section>
+
+    <section class="panel left detail">
+      <div class="card glass-card">
+        <p class="eyebrow reveal">Detail 03 · Řemínek</p>
+        <h2 class="reveal">Kůže, která<br>stárne hezky.</h2>
+        <p class="reveal">Plnozrnná kůže, ruční prošití a přezka z jednoho kusu titanu. Čím déle je nosíte, tím víc jsou vaše.</p>
+      </div>
+    </section>
+
     <section class="explode" id="uvnitr">
       <div class="explode-sticky">
         <div class="card center">
@@ -99,7 +132,7 @@
       </div>
     </section>
 
-    <section class="panel right" id="parametry">
+    <section class="panel right light" id="parametry">
       <div class="card">
         <p class="eyebrow reveal">Parametry</p>
         <h2 class="reveal">Čísla, která<br>nelžou.</h2>

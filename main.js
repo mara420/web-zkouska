@@ -1,14 +1,107 @@
 // KAIRO Meridian 01 – 3D hodinky vymodelované přímo v kódu (žádné externí modely).
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Nadpisy rozdělené na písmena (pro animaci) ---------- */
+document.querySelectorAll('h1.reveal, h2.reveal').forEach((h) => {
+  h.setAttribute('aria-label', h.textContent.replace(/\s+/g, ' ').trim());
+  h.classList.remove('reveal');
+  h.classList.add('split');
+  let i = 0;
+  [...h.childNodes].forEach((node) => {
+    if (node.nodeType !== Node.TEXT_NODE) return;
+    const frag = document.createDocumentFragment();
+    node.textContent.split(/(\s+)/).forEach((part) => {
+      if (!part) return;
+      if (/^\s+$/.test(part)) { frag.append(' '); return; }
+      const w = document.createElement('span');
+      w.className = 'w';
+      w.setAttribute('aria-hidden', 'true');
+      [...part].forEach((ch) => {
+        const c = document.createElement('span');
+        c.className = 'c';
+        c.style.setProperty('--i', i++);
+        c.textContent = ch;
+        w.append(c);
+      });
+      frag.append(w);
+    });
+    node.replaceWith(frag);
+  });
+});
 
 /* ---------- Odhalování textů při scrollu (funguje i bez 3D) ---------- */
 const io = new IntersectionObserver((entries) => {
   entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
 }, { threshold: 0.2 });
-document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+function startReveals() { document.querySelectorAll('.reveal, .split').forEach((el) => io.observe(el)); }
+
+/* ---------- Načítací obrazovka ---------- */
+const loader = (() => {
+  const el = document.getElementById('loader');
+  const countEl = document.getElementById('loader-count');
+  const barEl = document.getElementById('loader-bar');
+  const tasks = { fonts: false, libs: false, frame: false };
+  const t0 = performance.now();
+  const minTime = reduceMotion ? 200 : 1600;
+  let shown = 0, finished = false;
+  const onDone = [];
+  if (document.fonts) document.fonts.ready.then(() => { tasks.fonts = true; }); else tasks.fonts = true;
+  if (document.readyState === 'complete') tasks.libs = true; else window.addEventListener('load', () => { tasks.libs = true; });
+  function finish() {
+    if (finished) return;
+    finished = true;
+    countEl.textContent = '100';
+    barEl.style.width = '100%';
+    el.classList.add('done');
+    document.documentElement.classList.remove('loading');
+    setTimeout(() => el.remove(), 1300);
+    onDone.forEach((fn) => fn());
+  }
+  function step() {
+    if (finished) return;
+    const done = Object.values(tasks).filter(Boolean).length / Object.keys(tasks).length;
+    const timeCap = Math.min(1, (performance.now() - t0) / minTime);
+    const target = Math.min(done, timeCap) * 100;
+    shown += (target - shown) * 0.12;
+    countEl.textContent = String(Math.round(shown));
+    barEl.style.width = shown.toFixed(1) + '%';
+    if (shown > 99.4) { setTimeout(finish, 250); return; }
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+  setTimeout(finish, 7000); // pojistka, kdyby se něco zaseklo
+  return { tasks, onDone: (fn) => (finished ? fn() : onDone.push(fn)) };
+})();
+loader.onDone(startReveals);
+
+/* ---------- Vlastní kurzor (jen pro myš) ---------- */
+if (window.matchMedia('(pointer: fine)').matches && !reduceMotion) {
+  document.documentElement.classList.add('has-cursor');
+  const cur = document.querySelector('.cursor');
+  const dot = cur.querySelector('.cursor-dot');
+  const ring = cur.querySelector('.cursor-ring');
+  let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my;
+  window.addEventListener('pointermove', (e) => {
+    mx = e.clientX; my = e.clientY;
+    cur.classList.toggle('hover', !!e.target.closest('a, button'));
+  }, { passive: true });
+  window.addEventListener('pointerdown', () => cur.classList.add('press'));
+  window.addEventListener('pointerup', () => cur.classList.remove('press'));
+  (function follow() {
+    rx += (mx - rx) * 0.18; ry += (my - ry) * 0.18;
+    dot.style.transform = `translate(${mx}px, ${my}px)`;
+    ring.style.transform = `translate(${rx}px, ${ry}px)`;
+    requestAnimationFrame(follow);
+  })();
+}
 
 /* ---------- Tlačítko objednávky (demo) ---------- */
 document.getElementById('order').addEventListener('click', (e) => {
@@ -20,8 +113,9 @@ document.getElementById('order').addEventListener('click', (e) => {
 const canvas = document.getElementById('scene');
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 } catch (err) {
+  loader.tasks.frame = true;
   document.getElementById('nogl').hidden = false;
   canvas.style.display = 'none';
   throw err;
@@ -31,11 +125,36 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 
 const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0e1017);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
 const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
 camera.position.set(0, 0, 8);
+
+/* ---------- Filmové efekty: záře, zrnitost, vinětace ---------- */
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType }));
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.14, 0.4, 1.2);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+const filmPass = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uGrain: { value: 0.045 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `
+    uniform sampler2D tDiffuse; uniform float uTime; uniform float uGrain; varying vec2 vUv;
+    float rand(vec2 c){ return fract(sin(dot(c, vec2(12.9898, 78.233))) * 43758.5453); }
+    void main(){
+      vec2 d = vUv - 0.5;
+      float ca = 0.004 * dot(d, d);
+      vec3 col = vec3(texture2D(tDiffuse, vUv + d * ca * 4.0).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - d * ca * 4.0).b);
+      float v = smoothstep(0.95, 0.15, length(d * vec2(1.05, 1.15)));
+      col *= mix(0.35, 1.0, v);
+      col += (rand(vUv * 1000.0 + fract(uTime)) - 0.5) * uGrain;
+      gl_FragColor = vec4(col, 1.0);
+    }`,
+});
+composer.addPass(filmPass);
 
 const key = new THREE.DirectionalLight(0xffffff, 1.6);
 key.position.set(3, 4, 5);
@@ -537,7 +656,12 @@ const strapBottom = new THREE.Group();
 watch.add(strapTop, strapBottom);
 
 /* ---------- Animační stav (ovládá ho scroll) ---------- */
-const state = { x: 1.75, y: -0.1, rx: 0.2, ry: -0.35, rz: 0, s: 1, explode: 0 };
+const state = {
+  x: 1.75, y: -0.1, rx: 0.2, ry: -0.35, rz: 0, s: 1, explode: 0,
+  // Detailní kamera: d = 0 běžný pohled, d = 1 kamera "přilepená" k hodinkám (souřadnice v prostoru hodinek)
+  d: 0, lx: 2.2, ly: 0.35, lz: 0.9, ax: 1.1, ay: 0, az: 0,
+  bg: '#0e1017', intro: reduceMotion ? 1 : 0,
+};
 const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
 window.addEventListener('pointermove', (e) => {
   mouse.tx = (e.clientX / window.innerWidth) * 2 - 1;
@@ -548,6 +672,8 @@ let narrow = false;
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
   renderer.setSize(w, h, false);
+  composer.setPixelRatio(renderer.getPixelRatio());
+  composer.setSize(w, h);
   camera.aspect = w / h;
   narrow = camera.aspect < 0.8;
   camera.position.z = narrow ? 11 : 8;
@@ -569,6 +695,7 @@ document.querySelectorAll('.swatch').forEach((btn) => {
 function setupScroll() {
   const progress = document.getElementById('progress');
   if (!window.gsap || !window.ScrollTrigger) {
+    state.intro = 1;
     // Záloha bez GSAP: alespoň ukazatel postupu
     window.addEventListener('scroll', () => {
       const p = scrollY / (document.documentElement.scrollHeight - innerHeight);
@@ -585,17 +712,73 @@ function setupScroll() {
     },
   });
   // Každý krok odpovídá přibližně jedné sekci (výška sekcí ve style.css)
-  tl.to(state, { x: -1.5, y: 0, rx: 0.1, ry: 0.7, s: 0.95 })                    // manifest
-    .to(state, { x: 1.6, rx: 0.25, ry: -1.25, rz: 0.15, s: 1.05 })            // vlastnosti
-    .to(state, { x: 0, y: 0.6, rx: 0.55, ry: -0.75, rz: 0, s: 0.75 })          // uvnitř – příprava
-    .to(state, { explode: 1, ry: -0.45, duration: 1.5, ease: 'power1.inOut' })  // rozložení
-    .to(state, { explode: 0, x: 1.4, y: 0, rx: 0.1, ry: 0.35, s: 1 })         // barvy
-    .to(state, { x: -1.4, rx: 0.3, ry: -0.5, rz: -0.2 })                        // parametry
-    .to(state, { x: 0, y: 1.2, rx: 0.15, ry: 0, rz: 0, s: 0.72 });                // objednávka
+  tl.to(state, { x: -1.5, y: 0, rx: 0.1, ry: 0.7, s: 0.95, bg: '#15100d' })              // manifest
+    .to(state, { x: 1.6, rx: 0.25, ry: -1.25, rz: 0.15, s: 1.05, bg: '#0c1117' })        // vlastnosti
+    // Detail 01 – kamera přiletí ke korunce
+    .to(state, { x: 0, y: 0, rx: 0.15, ry: -0.2, rz: 0, s: 1, d: 1, lx: 2.3, ly: 0.45, lz: 0.85, ax: 1.05, ay: 0, az: -0.05, bg: '#08090c' })
+    // Detail 02 – přelet nad ciferník
+    .to(state, { lx: 0.55, ly: -0.55, lz: 1.75, ax: 0.1, ay: 0.12, az: 0.1, bg: '#0b0e16' })
+    // Detail 03 – kamera obletí pouzdro a zastaví se u přezky, hodinky se přitom otočí
+    .to(state, { lx: 3.2, ly: 0.7, lz: -0.9, ax: 0, ay: 0.1, az: -1.6, ry: Math.PI * 0.5, duration: 0.5, ease: 'power1.in' })
+    .to(state, { lx: 1.25, ly: 0.95, lz: -4.35, ax: 0, ay: 0.12, az: -2.68, ry: Math.PI - 0.2, duration: 0.5, ease: 'power2.out', bg: '#140d08' })
+    // Uvnitř – příprava na rozložení
+    .to(state, { d: 0, x: 0, y: 0.6, rx: 0.55, ry: -0.75 + Math.PI * 2, rz: 0, s: 0.75, bg: '#0a0a0d' })
+    .to(state, { explode: 1, ry: -0.45 + Math.PI * 2, duration: 1.5, ease: 'power1.inOut' })  // rozložení
+    .to(state, { explode: 0, x: 1.4, y: 0, rx: 0.1, ry: 0.35 + Math.PI * 2, s: 1, bg: '#0d1322' })  // barvy
+    .to(state, { x: -1.4, rx: 0.3, ry: -0.5 + Math.PI * 2, rz: -0.2, bg: '#e7e3da' })           // parametry (světlá)
+    .to(state, { x: 0, y: 1.2, rx: 0.15, ry: Math.PI * 2, rz: 0, s: 0.72, bg: '#170b06' });     // objednávka
+
+  // Plynulý setrvačný scroll
+  if (window.Lenis && !reduceMotion) {
+    const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9 });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((time) => lenis.raf(time * 1000));
+    gsap.ticker.lagSmoothing(0);
+    document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target && a.id !== 'order') { e.preventDefault(); lenis.scrollTo(target, { duration: 1.6 }); }
+    }));
+    if (document.documentElement.classList.contains('loading')) { lenis.stop(); loader.onDone(() => lenis.start()); }
+  }
+  // Úvodní nájezd hodinek po načtení
+  loader.onDone(() => gsap.to(state, { intro: 1, duration: 2.2, ease: 'expo.out' }));
 }
 if (window.gsap) setupScroll(); else window.addEventListener('load', setupScroll);
 
 /* ---------- Smyčka vykreslování ---------- */
+const camLocal = new THREE.Vector3(), lookLocal = new THREE.Vector3(), camBase = new THREE.Vector3();
+const lookAt = new THREE.Vector3(), origin = new THREE.Vector3();
+
+// Popisky součástek pro rozložený pohled
+const labelDefs = [
+  [glass, 'Safírové sklo', 0.85, glassR * Math.cos(glassTheta)], [bezel, 'Luneta', 1.0], [hands, 'Ručky', 0.35],
+  [dial, 'Ciferník', 0.85], [movement, 'Automatický strojek', 0.85], [caseGroup, 'Titanové pouzdro', 1.06], [back, 'Zadní víko', 0.78],
+];
+const labelsEl = document.getElementById('labels');
+const labels = labelDefs.map(([obj, text, r, z = 0]) => {
+  const el = document.createElement('div');
+  el.className = 'lbl';
+  el.innerHTML = `<i></i><b></b><span>${text}</span>`;
+  labelsEl.append(el);
+  return { obj, el, r, z, v: new THREE.Vector3() };
+});
+function updateLabels(e) {
+  const o = THREE.MathUtils.clamp((e - 0.55) / 0.35, 0, 1);
+  if (o <= 0) { labels.forEach((l) => { l.el.style.opacity = '0'; }); return; }
+  const pts = labels.map((l) => {
+    l.v.set(l.r, 0, l.z);
+    l.obj.localToWorld(l.v);
+    l.v.project(camera);
+    return { l, x: (l.v.x * 0.5 + 0.5) * innerWidth, y: (-l.v.y * 0.5 + 0.5) * innerHeight };
+  }).sort((a, b) => a.y - b.y);
+  // Popisky se nesmí překrývat: odsuneme je pod sebe
+  for (let i = 1; i < pts.length; i++) pts[i].y = Math.max(pts[i].y, pts[i - 1].y + 28);
+  pts.forEach(({ l, x, y }) => {
+    l.el.style.opacity = o.toFixed(3);
+    l.el.style.transform = `translate(${x.toFixed(1)}px, ${(y - 8).toFixed(1)}px)`;
+  });
+}
+
 const clock = new THREE.Clock();
 function updateTime() {
   const now = new Date();
@@ -623,22 +806,39 @@ function tick() {
   const yShift = narrow ? 0.9 : 0; // na mobilu hodinky nahoře, text dole
   const float = reduceMotion ? 0 : Math.sin(t * 0.9) * 0.05;
 
-  watch.position.set(state.x * xf, state.y + yShift + float, 0);
-  watch.rotation.x = state.rx + mouse.y * 0.12;
-  watch.rotation.y = state.ry + mouse.x * 0.2 + (reduceMotion ? 0 : Math.sin(t * 0.4) * 0.05);
+  const nd = 1 - state.d; // v detailních záběrech tlumíme pohyb myší
+  const intro = state.intro;
+  watch.position.set(state.x * xf, state.y + yShift * nd + float * nd, 0);
+  watch.rotation.x = state.rx + mouse.y * 0.12 * nd;
+  watch.rotation.y = state.ry + (mouse.x * 0.2 + (reduceMotion ? 0 : Math.sin(t * 0.4) * 0.05)) * nd - (1 - intro) * 2.4;
   if (!window.gsap?.isTweening(watch.rotation)) watch.rotation.z = state.rz;
-  watch.scale.setScalar(state.s * (narrow ? 0.9 : 1));
+  watch.scale.setScalar(state.s * (narrow ? 0.9 : 1) * (0.55 + 0.45 * intro));
+
+  // Kamera: mísí běžný pohled a detailní záběr v prostoru hodinek
+  watch.updateMatrixWorld();
+  camLocal.set(state.lx, state.ly, state.lz);
+  watch.localToWorld(camLocal);
+  lookLocal.set(state.ax, state.ay, state.az);
+  watch.localToWorld(lookLocal);
+  camBase.set(0, 0, narrow ? 11 : 8);
+  camera.position.lerpVectors(camBase, camLocal, state.d);
+  lookAt.lerpVectors(origin, lookLocal, state.d);
+  camera.lookAt(lookAt);
+  scene.background.set(state.bg);
 
   const e = state.explode;
   layers.forEach((l) => { l.obj.position.z = l.baseZ + l.offset * e; });
   strapTop.position.y = e * 0.9;
   strapBottom.position.y = -e * 0.9;
+  updateLabels(e);
 
   // Strojek běží
   if (!reduceMotion) {
     gears.forEach(({ g, speed }) => { g.rotation.z += speed * 0.01; });
     balance.rotation.z = Math.sin(t * 8 * Math.PI) * 1.2;
   }
-  renderer.render(scene, camera);
+  filmPass.uniforms.uTime.value = t;
+  composer.render();
+  if (!loader.tasks.frame) loader.tasks.frame = true;
 }
 tick();
