@@ -378,19 +378,24 @@ function setupScenes() {
 
   function layout() {
     const vw = innerWidth, vh = innerHeight, mobile = vw < 760;
+    const wide = !mobile && vw / vh > 1.05;
     geo.forEach((g) => {
-      // fotka vždy pokryje celou obrazovku
-      g.pw = Math.max(vw, vh * g.ratio) * 1.04;
+      if (wide) {
+        // široká obrazovka: fotka vpravo přes celou výšku, vlevo místo pro text
+        g.pw = Math.max(vw * 0.62, vh * g.ratio * 1.02);
+      } else {
+        // mobil: fotka pokryje celou obrazovku
+        g.pw = Math.max(vw, vh * g.ratio) * 1.04;
+      }
       g.ph = g.pw / g.ratio;
       g.plate.style.width = g.pw + 'px';
       g.plate.style.height = g.ph + 'px';
-      // kam na obrazovce mají hodinky dopadnout (vpravo od textu), ale bez okrajů fotky
-      const tx = vw * (mobile ? 0.5 : 0.64), ty = vh * (mobile ? 0.4 : 0.5);
-      const X = Math.min(0, Math.max(vw - g.pw, tx - g.x * g.pw));
-      const Y = Math.min(0, Math.max(vh - g.ph, ty - g.y * g.ph));
+      const X = wide ? vw - g.pw : Math.min(0, Math.max(vw - g.pw, vw * 0.5 - g.x * g.pw));
+      const Y = Math.min(0, Math.max(vh - g.ph, vh * (mobile ? 0.4 : 0.5) - g.y * g.ph));
       g.fx = X + g.x * g.pw; g.fy = Y + g.y * g.ph;
       g.full = Math.hypot(Math.max(g.fx, vw - g.fx), Math.max(g.fy, vh - g.fy)) * 1.05;
     });
+    sec.classList.toggle('wide', wide);
   }
   const apply = (g) => {
     const { px, py, k } = g.cam;
@@ -434,17 +439,17 @@ function setupScenes() {
         tl2.fromTo(g.clip, { r: 0 }, { r: bezelPx * 1.05, duration: 0.03, ease: 'none', onUpdate: () => apply(g), immediateRender: false }, 0);
         tl2.fromTo(g.clip, { r: bezelPx * 1.05 }, { r: g.full, duration: 0.45, ease: 'power2.in', onUpdate: () => apply(g), immediateRender: false }, 0.03);
         tl2.fromTo(intro, { opacity: 1 }, { opacity: 0, duration: 0.12, ease: 'none', immediateRender: false }, 0.02);
-        tl2.fromTo(g.cam, { k: 1 }, { k: 1.1, duration: 0.6, ease: 'none', onUpdate: () => apply(g), immediateRender: false }, 0.7);
+        tl2.fromTo(g.cam, { k: 1 }, { k: 1.06, duration: 0.6, ease: 'none', onUpdate: () => apply(g), immediateRender: false }, 0.7);
         g.cam.px = cx; g.cam.py = cy; g.cam.k = k0; g.clip.r = 0; apply(g);
       } else {
         // další scény: kruh se otevře kolem hodinek, kamera pomalu najíždí
-        g.cam.px = g.fx; g.cam.py = g.fy; g.cam.k = 1.25; g.clip.r = 0; apply(g);
+        g.cam.px = g.fx; g.cam.py = g.fy; g.cam.k = 1.15; g.clip.r = 0; apply(g);
         tl2.fromTo(g.clip, { r: 0 }, { r: g.full, duration: 0.5, ease: 'power3.inOut', onUpdate: () => apply(g), immediateRender: false }, t0 - 0.2);
-        tl2.fromTo(g.cam, { k: 1.25 }, { k: 1.0, duration: 0.6, ease: 'power3.out', onUpdate: () => apply(g), immediateRender: false }, t0 - 0.2);
-        tl2.fromTo(g.cam, { k: 1.0 }, { k: 1.08, duration: 0.6, ease: 'none', onUpdate: () => apply(g), immediateRender: false }, t0 + 0.4);
+        tl2.fromTo(g.cam, { k: 1.15 }, { k: 1.0, duration: 0.6, ease: 'power3.out', onUpdate: () => apply(g), immediateRender: false }, t0 - 0.2);
+        tl2.fromTo(g.cam, { k: 1.0 }, { k: 1.06, duration: 0.6, ease: 'none', onUpdate: () => apply(g), immediateRender: false }, t0 + 0.4);
         // předchozí scéna se mírně vzdálí a ztmavne
         const p = geo[i - 1];
-        tl2.to(p.plate, { filter: 'brightness(.45)', duration: 0.5, immediateRender: false }, t0 - 0.2);
+        tl2.to(p.plate, { filter: 'brightness(.6)', duration: 0.5, immediateRender: false }, t0 - 0.2);
       }
     });
     // konec: scéna zmizí a vrátí se plovoucí hodinky
