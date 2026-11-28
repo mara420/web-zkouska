@@ -15,11 +15,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/p-dial.webp">
   <link rel="preload" as="image" href="assets/p-bezel.webp">
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-  <script src="main.js?v=11" defer></script>
+  <script src="main.js?v=12" defer></script>
 </head>
 <body>
   <div class="loader" id="loader" aria-hidden="true">
@@ -152,18 +152,13 @@
 
   <main id="obsah">
     <section class="hero" id="top" data-key="hero" data-time="06:12" data-line="Hladina je klidná. Den začíná.">
-      <p class="eyebrow reveal">06:12 · Kapitola 01 · Hladina</p>
-      <h1 class="reveal">Ponořte se<br>hlouběji.</h1>
-      <p class="lead reveal">Jeden den s KAIRO Abyss 300. Od rána u moře až po noční ponor do 300 metrů.</p>
+      <div class="hero-inner">
+        <p class="eyebrow reveal">06:12 · Kapitola 01 · Hladina</p>
+        <h1 class="reveal">Ponořte se<br>hlouběji.</h1>
+        <p class="lead reveal">Jeden den s KAIRO Abyss 300. Od rána u moře až po noční ponor do 300 metrů.</p>
+      </div>
       <p class="scroll-hint" aria-hidden="true">Scrollujte</p>
     </section>
-
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee-track">
-        <span>300 m vodotěsnost ✦ Keramická luneta ✦ Safírové sklo ✦ Automatický strojek ✦ </span>
-        <span>300 m vodotěsnost ✦ Keramická luneta ✦ Safírové sklo ✦ Automatický strojek ✦ </span>
-      </div>
-    </div>
 
     <section class="panel right" id="manifest" data-key="manifest" data-time="07:30" data-line="Bez baterie. Bez nabíječky. Jen pohyb ruky.">
       <div class="card glass-card">
