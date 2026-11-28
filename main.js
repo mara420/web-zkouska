@@ -96,6 +96,16 @@ if (window.matchMedia('(pointer: fine)').matches && !reduceMotion) {
   })();
 }
 
+/* ---------- Video v úvodu (při omezení pohybu zůstane jen fotka) ---------- */
+(() => {
+  const v = document.getElementById('hero-video');
+  if (!v || reduceMotion) return;
+  v.playbackRate = 0.8;
+  const play = () => v.play().catch(() => {});
+  play();
+  v.addEventListener('canplay', play, { once: true });
+})();
+
 /* ---------- Tlačítko objednávky (demo) ---------- */
 document.getElementById('order').addEventListener('click', (e) => {
   e.preventDefault();
@@ -194,6 +204,7 @@ function start() {
   const intro = document.getElementById('intro');
 
   if (reduceMotion) {
+    html.classList.add('reduce');
     gsap.set(watch, { scale: 0.9, xPercent: 5.7, yPercent: 1.3 });
     return;
   }
@@ -212,7 +223,7 @@ function start() {
   const S = (desk, mob) => (mobile ? mob : desk);
   // střed ciferníku je na fotce mírně vlevo nahoře, proto posun 5,7 % a 1,3 %
   const focus = (fx, fy, s) => ({ xPercent: 5.7 + (0.443 - fx) * 100 * s, yPercent: 1.3 + (0.487 - fy) * 100 * s, scale: s });
-  const base = { x: 0, xPercent: 5.7, yPercent: 1.3, rotation: 0, rotationX: 0, rotationY: 0 };
+  const base = { x: 0, xPercent: 5.7, yPercent: 1.3, rotation: 0, rotationX: 0, rotationY: 0, opacity: 1 };
   // posun detailu na stranu, aby ho nepřekrývala karta s textem
   const side = (f) => ({ x: S(f * innerWidth, 0) });
   const KEYS = {
@@ -222,6 +233,7 @@ function start() {
     dial: { ...base, ...focus(0.48, 0.52, S(1.7, 1.45)), ...side(0.17), rotation: 0 },
     crown: { ...base, ...focus(0.84, 0.49, S(1.85, 1.5)), ...side(0.16), rotation: -4 },
     bracelet: { ...base, ...focus(0.45, 0.8, S(1.5, 1.3)), ...side(-0.17), rotation: 0 },
+    wrist: { ...base, scale: S(0.4, 0.4), rotation: 20, opacity: 0, yPercent: 1.3 - 40 },
     explode: { ...base, scale: S(0.64, 0.62), rotationX: 54, rotation: -30, xPercent: 5.7 + S(10, 0), yPercent: 1.3 + S(20, 30) },
     colors: { ...base, scale: S(0.82, 0.72), rotation: -4, xPercent: 5.7 + S(20, 0) },
     specs: { ...base, scale: S(0.74, 0.66), rotation: 10, rotationY: 14, xPercent: 5.7 + S(-20, 0) },
@@ -288,12 +300,35 @@ function start() {
     });
     // Odlesk světla přejede přes hodinky několikrát během scrollu
     tl.fromTo('#sweep', { backgroundPosition: '120% 0' }, { backgroundPosition: '-120% 0', duration: 0.12, ease: 'none', repeat: 7, yoyo: true }, 0);
+    // Video v úvodu se při scrollu pomalu přiblíží a zmizí
+    tl.fromTo('#hero-media', { opacity: 1, scale: 1 }, { opacity: 0, scale: 1.15, duration: Math.max(0.01, at(sections[1]) * 0.9), ease: 'none' }, 0);
     tl.fromTo('.bigword', { xPercent: 0 }, { xPercent: -45, duration: 1, ease: 'none' }, 0);
     tl.fromTo('#orbit', { rotation: 0 }, { rotation: 200, duration: at(sections[2]), ease: 'none' }, 0);
     tl.fromTo('#orbit', { opacity: 1, scale: 1 }, { opacity: 0, scale: 0.7, duration: 0.04, immediateRender: false }, Math.max(0, at(sections[2]) - 0.05));
     tl.set('#orbit', {}, 1);
   }
   build();
+
+  // Na ruce: fotky jedou zleva doprava, uvnitř rámečků se pomalu posouvají (parallax)
+  const wristSec = document.getElementById('na-ruce');
+  const track = document.getElementById('wrist-track');
+  const shots = [...track.querySelectorAll('.shot')];
+  gsap.to(track, {
+    x: () => -(track.scrollWidth - innerWidth),
+    ease: 'none',
+    scrollTrigger: { trigger: wristSec, start: 'top top', end: 'bottom bottom', scrub: 1.2, invalidateOnRefresh: true },
+  });
+  shots.forEach((shot, i) => {
+    const img = shot.querySelector('img');
+    gsap.fromTo(img, { xPercent: 8, scale: 1.12 }, {
+      xPercent: -8, scale: 1, ease: 'none',
+      scrollTrigger: { trigger: wristSec, start: 'top bottom', end: 'bottom top', scrub: 1.2 },
+    });
+    gsap.fromTo(shot, { opacity: 0.35, rotation: i % 2 ? 2 : -2 }, {
+      opacity: 1, rotation: 0, ease: 'none',
+      scrollTrigger: { trigger: wristSec, start: () => 'top+=' + (i / shots.length) * (wristSec.offsetHeight - innerHeight * 1.4) + ' top', end: '+=' + innerHeight * 0.7, scrub: 1 },
+    });
+  });
 
   // Plynulé dobíhání: časová osa se k pozici scrollu přibližuje s mírným zpožděním
   const progressEl = document.getElementById('progress');
