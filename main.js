@@ -216,10 +216,10 @@ function start() {
   const KEYS = {
     hero: { ...base, scale: S(0.92, 0.9), rotation: -8, xPercent: 5.7 + S(22, 0) },
     manifest: { ...base, scale: S(0.78, 0.7), rotation: 6, rotationY: -16, xPercent: 5.7 + S(-22, 0) },
-    bezel: { ...base, ...focus(0.2, 0.34, S(2.1, 1.6)), rotation: 4 },
-    dial: { ...base, ...focus(0.5, 0.53, S(2.5, 1.9)), rotation: 0 },
-    crown: { ...base, ...focus(0.88, 0.49, S(3, 2.2)), rotation: -6 },
-    bracelet: { ...base, ...focus(0.45, 0.9, S(2.1, 1.6)), rotation: 0 },
+    bezel: { ...base, ...focus(0.24, 0.36, S(1.55, 1.35)), rotation: 3 },
+    dial: { ...base, ...focus(0.48, 0.52, S(1.7, 1.45)), rotation: 0 },
+    crown: { ...base, ...focus(0.8, 0.49, S(1.85, 1.5)), rotation: -4 },
+    bracelet: { ...base, ...focus(0.45, 0.82, S(1.5, 1.3)), rotation: 0 },
     explode: { ...base, scale: S(0.64, 0.62), rotationX: 54, rotation: -30, xPercent: 5.7 + S(10, 0), yPercent: 1.3 + S(20, 30) },
     colors: { ...base, scale: S(0.82, 0.72), rotation: -4, xPercent: 5.7 + S(20, 0) },
     specs: { ...base, scale: S(0.74, 0.66), rotation: 10, rotationY: 14, xPercent: 5.7 + S(-20, 0) },
@@ -258,8 +258,11 @@ function start() {
       const key = sec.dataset.key;
       if (key === 'hero') return;
       const t = at(sec);
-      const d = Math.max(0.001, t - prevT);
-      tl.fromTo(watch, { ...KEYS[prevKey] }, { ...KEYS[key], duration: d, immediateRender: false }, prevT);
+      // u každé sekce hodinky chvíli stojí (hold), přesun probíhá jen mezi sekcemi
+      const hold = key === 'explode' ? 0 : (innerHeight * 0.22) / maxScroll();
+      const tStart = Math.max(prevT, t - hold);
+      const d = Math.max(0.001, tStart - prevT);
+      tl.fromTo(watch, { ...KEYS[prevKey] }, { ...KEYS[key], duration: d, ease: 'sine.inOut', immediateRender: false }, prevT);
       if (key === 'explode') {
         const h = innerHeight;
         const tFull = at(sec, h * 1.0);
@@ -278,7 +281,7 @@ function start() {
         tl.fromTo('#sweep', { opacity: 0 }, { opacity: 1, duration: d * 0.3, immediateRender: false }, prevT + d * 0.7);
         Object.entries(ASSEMBLED).forEach(([k, v]) => tl.fromTo(P[k], { ...EXPLODED[k] }, { ...v, duration: d, ease: 'power3.inOut', immediateRender: false }, prevT));
       }
-      prevT = t;
+      prevT = Math.min(1, t + hold);
       prevKey = key;
     });
     // Odlesk světla přejede přes hodinky několikrát během scrollu
